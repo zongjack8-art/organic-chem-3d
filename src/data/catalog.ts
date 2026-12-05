@@ -1,8 +1,8 @@
 import { ChapterNode } from '../types/reaction';
 
 /**
- * 王积涛《有机化学（第三版）》上下册完整交互目录树（第 1～11 章 + 下册第 14～16 章）
- * 所有 30 个条目均已绑定独立严谨的 3D 动态剧本模型（100% available，零占位状态）
+ * 王积涛《有机化学（第三版）》上下册完整交互目录树（第 1～11 章 + 下册第 14～18、23 章）
+ * 所有 36 个条目均已绑定独立严谨的 3D 动态剧本模型（100% available，零占位状态）
  */
 export const TEXTBOOK_CHAPTERS: ChapterNode[] = [
   {
@@ -309,6 +309,69 @@ export const TEXTBOOK_CHAPTERS: ChapterNode[] = [
         title: 'Michael 共轭加成（丙二酸二甲酯 + 丁烯酮）',
         textbookSection: '第16章 16.4节',
         mechanismType: '碳负离子反应',
+        available: true,
+      },
+    ],
+  },
+  {
+    chapter: 17,
+    title: '第十七章 胺',
+    subtitle: 'Hofmann 酰胺重排降解、季铵碱反式 E2 消去与 Cope 顺式热消去',
+    items: [
+      {
+        id: 'ch17-hofmann-rearrangement',
+        title: 'Hofmann 重排反应（N-溴代乙酰胺协同迁移与异氰酸酯水解）',
+        textbookSection: '第17章 17.3节',
+        mechanismType: '重排反应',
+        available: true,
+      },
+      {
+        id: 'ch17-hofmann-elimination',
+        title: 'Hofmann 季铵碱热消去（反式共平面 E2 与位阻规则）',
+        textbookSection: '第17章 17.4节',
+        mechanismType: '亲核取代与消除',
+        available: true,
+      },
+      {
+        id: 'ch17-cope-elimination',
+        title: 'Cope 叔胺氧化物热消去（顺式五元环状过渡态 Ei）',
+        textbookSection: '第17章 17.4节',
+        mechanismType: '周环/协同反应',
+        available: true,
+      },
+    ],
+  },
+  {
+    chapter: 18,
+    title: '第十八章 协同反应',
+    subtitle: '4π 多烯基态 HOMO 加热顺旋电环化、[4+2] 内型 (endo) Diels-Alder',
+    items: [
+      {
+        id: 'ch18-electrocyclic',
+        title: '共轭多烯电环化反应（(2E,4E)-2,4-己二烯加热顺旋闭环）',
+        textbookSection: '第18章 18.1节',
+        mechanismType: '周环/协同反应',
+        available: true,
+      },
+      {
+        id: 'ch18-diels-alder-endo',
+        title: '[4+2] Diels-Alder 环加成（丙烯醛内型 endo 次级轨道作用）',
+        textbookSection: '第18章 18.2节',
+        mechanismType: '周环/协同反应',
+        available: true,
+      },
+    ],
+  },
+  {
+    chapter: 23,
+    title: '第二十三章 杂原子及金属有机化合物',
+    subtitle: '磷叶立德 Wittig 亲核加成与氧磷杂环丁烷顺式环消除成烯',
+    items: [
+      {
+        id: 'ch23-wittig-reaction',
+        title: 'Wittig 反应（磷叶立德与乙醛经四元环合成丙烯）',
+        textbookSection: '第23章 23.2节',
+        mechanismType: '叶立德反应',
         available: true,
       },
     ],

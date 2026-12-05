@@ -68,9 +68,9 @@ export interface Keyframe {
     opacity: number;
   }>;
   measurements?: Array<{
-    type: 'distance' | 'angle';
-    atomIds: string[]; // distance 传 2 个，angle 传 3 个
-    label?: string;    // 如 "C-Br 键长" | "H-C-H 键角"
+    type: 'distance' | 'angle' | 'dihedral';
+    atomIds: string[]; // distance 传 2 个，angle 传 3 个，dihedral 传 4 个
+    label?: string;    // 如 "C-Br 键长" | "H-C-H 键角" | "反式二面角"
     activeRange?: [number, number]; // 可选：仅在指定 t 区间显示该测量标注
     labelOffset?: [number, number, number]; // 可选：微调 3D 标注标签偏移量防重叠
   }>;
@@ -100,7 +100,8 @@ export type MechanismType =
   | '重排反应'
   | '羰基亲核加成'
   | '亲核酰基取代'
-  | '碳负离子反应';
+  | '碳负离子反应'
+  | '叶立德反应';
 
 export interface ReactionData {
   id: string;

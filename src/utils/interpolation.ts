@@ -34,7 +34,7 @@ export interface InterpolatedArrow {
 
 export interface ComputedMeasurement {
   key: string;
-  type: 'distance' | 'angle';
+  type: 'distance' | 'angle' | 'dihedral';
   atomIds: string[];
   label: string;
   valueText: string;
@@ -367,6 +367,47 @@ export function interpolateReactionFrame(
         label: m.label ?? `∠${m.atomIds.join('-')}`,
         valueText: `${deg.toFixed(1)}°`,
         points: [pA, pVertex, pC],
+        labelOffset: m.labelOffset,
+      });
+    } else if (m.type === 'dihedral' && m.atomIds.length >= 4) {
+      const p1 = positions[m.atomIds[0]];
+      const p2 = positions[m.atomIds[1]];
+      const p3 = positions[m.atomIds[2]];
+      const p4 = positions[m.atomIds[3]];
+      if (!p1 || !p2 || !p3 || !p4) return;
+
+      const b1 = [p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]];
+      const b2 = [p3[0] - p2[0], p3[1] - p2[1], p3[2] - p2[2]];
+      const b3 = [p4[0] - p3[0], p4[1] - p3[1], p4[2] - p3[2]];
+
+      // 两平面法向量 n1 = b1 × b2, n2 = b2 × b3
+      const n1 = [
+        b1[1] * b2[2] - b1[2] * b2[1],
+        b1[2] * b2[0] - b1[0] * b2[2],
+        b1[0] * b2[1] - b1[1] * b2[0],
+      ];
+      const n2 = [
+        b2[1] * b3[2] - b2[2] * b3[1],
+        b2[2] * b3[0] - b2[0] * b3[2],
+        b2[0] * b3[1] - b2[1] * b3[0],
+      ];
+      const l1 = Math.hypot(n1[0], n1[1], n1[2]);
+      const l2 = Math.hypot(n2[0], n2[1], n2[2]);
+      if (l1 < 1e-5 || l2 < 1e-5) return;
+
+      const cosPhi = clamp(
+        (n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2]) / (l1 * l2),
+        -1,
+        1
+      );
+      const deg = (Math.acos(cosPhi) * 180) / Math.PI;
+      measurements.push({
+        key: `dihedral-${idx}-${m.atomIds.join('-')}`,
+        type: 'dihedral',
+        atomIds: m.atomIds,
+        label: m.label ?? `θ(${m.atomIds.join('-')})`,
+        valueText: `${deg.toFixed(1)}°`,
+        points: [p2, p3],
         labelOffset: m.labelOffset,
       });
     }

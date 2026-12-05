@@ -13,10 +13,49 @@ export const MeasurementOverlay: React.FC<MeasurementOverlayProps> = ({ measurem
       {measurements.map((m) =>
         m.type === 'distance' ? (
           <DistanceItem key={m.key} item={m} />
+        ) : m.type === 'dihedral' ? (
+          <DihedralItem key={m.key} item={m} />
         ) : (
           <AngleItem key={m.key} item={m} />
         )
       )}
+    </group>
+  );
+};
+
+const DihedralItem: React.FC<{ item: ComputedMeasurement }> = ({ item }) => {
+  const [p2, p3] = item.points;
+  const off = item.labelOffset ?? [0, 0.36, 0];
+  const labelPos: [number, number, number] = [
+    (p2[0] + p3[0]) * 0.5 + off[0],
+    (p2[1] + p3[1]) * 0.5 + off[1],
+    (p2[2] + p3[2]) * 0.5 + off[2],
+  ];
+
+  return (
+    <group>
+      <Line
+        points={[p2, p3]}
+        color="#c084fc"
+        lineWidth={2.0}
+        dashed
+        dashSize={0.1}
+        gapSize={0.06}
+        transparent
+        opacity={0.85}
+      />
+      <Html
+        position={labelPos}
+        center
+        distanceFactor={8.5}
+        zIndexRange={[8, 0]}
+        style={{ pointerEvents: 'none' }}
+      >
+        <div className="px-2 py-0.5 short-landscape:px-1.5 short-landscape:py-0.5 rounded-md bg-purple-950/88 border border-purple-400/55 text-[11px] short-landscape:text-[10px] short-landscape:leading-tight font-mono text-purple-200 whitespace-nowrap shadow-lg backdrop-blur-sm">
+          <span className="text-purple-300/85 mr-1">{item.label}:</span>
+          <span className="font-semibold">{item.valueText}</span>
+        </div>
+      </Html>
     </group>
   );
 };

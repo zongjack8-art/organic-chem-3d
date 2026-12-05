@@ -29,6 +29,12 @@ import { ch15AcylSubstitution } from './ch15_acylSubstitution';
 import { ch15EsterPyrolysis } from './ch15_esterPyrolysis';
 import { ch16ClaisenCondensation } from './ch16_claisenCondensation';
 import { ch16MichaelAddition } from './ch16_michaelAddition';
+import { ch17HofmannRearrangement } from './ch17_hofmannRearrangement';
+import { ch17HofmannElimination } from './ch17_hofmannElimination';
+import { ch17CopeElimination } from './ch17_copeElimination';
+import { ch18ElectrocyclicReaction } from './ch18_electrocyclicReaction';
+import { ch18DielsAlder } from './ch18_dielsAlder';
+import { ch23WittigReaction } from './ch23_wittigReaction';
 
 export const REACTION_MAP: Record<string, ReactionData> = {
   [ch1AcidBase.id]: ch1AcidBase,
@@ -61,6 +67,12 @@ export const REACTION_MAP: Record<string, ReactionData> = {
   [ch15EsterPyrolysis.id]: ch15EsterPyrolysis,
   [ch16ClaisenCondensation.id]: ch16ClaisenCondensation,
   [ch16MichaelAddition.id]: ch16MichaelAddition,
+  [ch17HofmannRearrangement.id]: ch17HofmannRearrangement,
+  [ch17HofmannElimination.id]: ch17HofmannElimination,
+  [ch17CopeElimination.id]: ch17CopeElimination,
+  [ch18ElectrocyclicReaction.id]: ch18ElectrocyclicReaction,
+  [ch18DielsAlder.id]: ch18DielsAlder,
+  [ch23WittigReaction.id]: ch23WittigReaction,
 };
 
 export const DEFAULT_REACTION_ID = sn2Reaction.id;

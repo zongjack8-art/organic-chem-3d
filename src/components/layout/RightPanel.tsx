@@ -185,7 +185,11 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                     </span>
                     <span
                       className={`text-xs font-mono font-semibold shrink-0 ${
-                        m.type === 'distance' ? 'text-emerald-300' : 'text-amber-300'
+                        m.type === 'distance'
+                          ? 'text-emerald-300'
+                          : m.type === 'dihedral'
+                          ? 'text-purple-300'
+                          : 'text-amber-300'
                       }`}
                     >
                       {m.valueText}
