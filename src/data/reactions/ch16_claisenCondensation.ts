@@ -122,7 +122,7 @@ export const ch16ClaisenCondensation: ReactionData = {
       stageName: '反应物态：酯烯醇负离子 (HOMO) 亲核对准第二分子酯羰基',
       description:
         '在醇钠 CH₃ONa 作用下，一分子乙酸甲酯微量去质子化（pKa ≈ 25）生成亲核性的酯烯醇负离子。右上方烯醇盐 α-碳（C_nuc）携带高能 HOMO 轨道，沿 Bürgi–Dunitz 轨迹靠近左下方另一分子乙酸甲酯的缺电子羰基碳（C_el）。',
-      energy: 40,
+      energy: 38,
       positions: {
         // 左下方受体乙酸甲酯
         C_el: [-1.15, -0.35, 0],
@@ -173,10 +173,10 @@ export const ch16ClaisenCondensation: ReactionData = {
     },
     {
       t: 0.28,
-      stageName: '四面体烷氧负离子中间体（新 C—C 键建立）',
+      stageName: 'sp³ 四面体烷氧负离子中间体（高能加成态 · 新 C—C 键建立）',
       description:
-        '亲核加成完成，建立起关键的新碳-碳单键（C_el—C_nuc）！原酯羰基碳 C_el 重杂化为 sp³ 四面体烷氧负离子中间体，同时连接 O⁻、甲基、乙氧/甲氧羰基甲基以及待离去的 -OCH₃ 基团。',
-      energy: 76,
+        '亲核加成建立起关键的新碳-碳单键（C_el—C_nuc）！原酯羰基碳 C_el 重杂化为高能 sp³ 四面体烷氧负离子中间体，同时连接 O⁻、甲基、甲氧羰基甲基以及待离去的 -OCH₃ 基团。',
+      energy: 74,
       positions: {
         C_el: [-0.95, -0.15, 0],
         O_el: [-1.48, 1.08, -0.22],

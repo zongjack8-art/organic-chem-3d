@@ -143,10 +143,10 @@ export const ch14BetaKetoDecarboxylation: ReactionData = {
     },
     {
       t: 0.28,
-      stageName: '六元环状协同过渡态 TS₁‡（3 对电子环状转移）',
+      stageName: '六元环状协同过渡态 TS‡（3 对电子环状转移）',
       description:
-        '受热激发经由准芳香性六电子六元环状过渡态：酮羰基 π 电子夺取氢键质子 H⁺，羧基 O—H 成键电子内流形成第二个 C=O 双键，同时 Cα—C(羧) σ 键异裂/协同转移至 Cα—Cβ 之间形成烯醇双键！无需经历高能游离碳负离子。',
-      energy: 78,
+        '单峰协同决速过渡态（TS‡）：受热激发经由准芳香性六电子六元环状过渡态，酮羰基 π 电子夺取氢键质子 H⁺，羧基 O—H 成键电子内流形成第二个 C=O 双键，同时 Cα—C(羧) σ 键协同断裂并将电子转移至 Cα—Cβ 之间形成烯醇双键！',
+      energy: 84,
       positions: {
         C3: [-1.18, -0.3, 0],
         O_keto: [-1.05, 0.98, 0],
@@ -233,9 +233,15 @@ export const ch14BetaKetoDecarboxylation: ReactionData = {
       measurements: [
         {
           type: 'distance',
-          atomIds: ['C3', 'C2'],
-          label: '烯醇 C=C 双键',
-          labelOffset: [-0.85, -0.58, 0],
+          atomIds: ['C2', 'C1'],
+          label: 'Cα···CO₂ 分离距离',
+          labelOffset: [0.45, -0.58, 0],
+        },
+        {
+          type: 'distance',
+          atomIds: ['O_keto', 'H_oh'],
+          label: '烯醇 O-H 键长',
+          labelOffset: [-0.25, 0.58, 0],
         },
         {
           type: 'angle',
@@ -247,10 +253,10 @@ export const ch14BetaKetoDecarboxylation: ReactionData = {
     },
     {
       t: 0.78,
-      stageName: '酮-烯醇互变异构过渡态 TS₂‡（质子迁移至 α-碳）',
+      stageName: '快速酮-烯醇互变异构（质子迁移至 α-碳 · 能量顺滑下降）',
       description:
-        '由于 C=O 双键键能显著高于 C=C 双键，简单烯醇热力学不稳定，迅速经溶剂辅助质子迁移发生互变异构：烯醇羟基氧电子回流重建酮羰基 C=O 双键，富电子的端基 =CH₂ 碳捕获迁移质子 H⁺ 转化为甲基。',
-      energy: 60,
+        '脱去 CO₂ 越过唯一主能垒后，体系沿势能面顺滑放热弛豫：由于 C=O 键能显著高于 C=C 键能，烯醇式中间体迅速经溶剂桥接质子转移发生酮-烯醇互变异构，烯醇羟基氧电子回流重建酮羰基 C=O 双键，端基 =CH₂ 捕获质子转化为甲基。',
+      energy: 24,
       positions: {
         C3: [-1.28, -0.18, 0],
         O_keto: [-1.24, 1.08, 0],
