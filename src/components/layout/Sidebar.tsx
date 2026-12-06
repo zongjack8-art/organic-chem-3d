@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -128,21 +128,112 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const hiddenDesktop = isPresentationMode || isDesktopCollapsed;
 
+  // ===== 浮动液态玻璃选中指示框（Floating Liquid Glass Indicator） =====
+  const listRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState({
+    top: 0,
+    left: 0,
+    width: 0,
+    height: 0,
+    visible: false,
+  });
+  // 首次定位完成前关闭过渡，避免指示框从左上角飞入
+  const [indicatorReady, setIndicatorReady] = useState(false);
+  // 每次选中递增，用于重新挂载并播放一次斜向镜面扫光
+  const [sweepKey, setSweepKey] = useState(0);
+
+  /**
+   * 测量当前选中条目相对列表滚动容器的布局位置。
+   * 采用 offsetTop / offsetLeft 链式累加（不受面板显隐时 scale 变换影响），
+   * 若选中项不在当前视图（如章节已折叠）则淡出指示框。
+   */
+  const measureIndicator = useCallback(() => {
+    const container = listRef.current;
+    if (!container) return;
+    const target = container.querySelector<HTMLElement>(
+      `[data-rxn-id="${selectedReactionId}"]`
+    );
+
+    let top = 0;
+    let left = 0;
+    let el: HTMLElement | null = target;
+    while (el && el !== container) {
+      top += el.offsetTop;
+      left += el.offsetLeft;
+      el = el.offsetParent as HTMLElement | null;
+    }
+
+    if (!target || el !== container) {
+      setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    const next = {
+      top,
+      left,
+      width: target.offsetWidth,
+      height: target.offsetHeight,
+      visible: true,
+    };
+    setIndicator((prev) =>
+      prev.visible &&
+      prev.top === next.top &&
+      prev.left === next.left &&
+      prev.width === next.width &&
+      prev.height === next.height
+        ? prev
+        : next
+    );
+  }, [selectedReactionId]);
+
+  useLayoutEffect(() => {
+    measureIndicator();
+  }, [measureIndicator, viewMode, normalizedQuery, expandedChapters]);
+
+  // 首次成功定位后下一帧再启用弹簧过渡
+  useEffect(() => {
+    if (indicator.visible && !indicatorReady) {
+      const raf = requestAnimationFrame(() => setIndicatorReady(true));
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [indicator.visible, indicatorReady]);
+
+  // 容器尺寸变化（窗口缩放 / 字体加载）时重新测量
+  useEffect(() => {
+    const container = listRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measureIndicator());
+    ro.observe(container);
+    if (container.lastElementChild) ro.observe(container.lastElementChild);
+    return () => ro.disconnect();
+  }, [measureIndicator]);
+
+  /** 点击条目：触发镜面扫光并切换反应 */
+  const handleSelect = useCallback(
+    (id: string) => {
+      setSweepKey((k) => k + 1);
+      onSelectReaction(id);
+    },
+    [onSelectReaction]
+  );
+
+  const segmentIndex = viewMode === 'chapter' ? 0 : viewMode === 'mechanism' ? 1 : 2;
+
   return (
     <aside
       onPointerMove={handleLiquidPointerMove}
       onPointerLeave={handleLiquidPointerLeave}
-      className={`fixed z-50 lg:z-30 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(19.75rem,86vw)] lg:w-[280px] rounded-[24px] liquid-glass flex flex-col select-none transition-all duration-500 ease-liquid ${
+      className={`fixed z-50 lg:z-30 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(19.75rem,86vw)] lg:w-[280px] rounded-[24px] liquid-glass flex flex-col select-none origin-left transition-[transform,opacity] duration-[380ms] ease-liquid ${
         isPresentationMode
-          ? '-translate-x-[calc(100%+2rem)] opacity-0 pointer-events-none'
+          ? '-translate-x-10 scale-[0.96] opacity-0 pointer-events-none'
           : `${
               isOpen
-                ? 'translate-x-0 opacity-100 pointer-events-auto'
-                : '-translate-x-[calc(100%+2rem)] opacity-0 pointer-events-none'
+                ? 'translate-x-0 scale-100 opacity-100 pointer-events-auto'
+                : '-translate-x-10 scale-[0.96] opacity-0 pointer-events-none'
             } ${
               hiddenDesktop
-                ? 'lg:-translate-x-[calc(100%+2rem)] lg:opacity-0 lg:pointer-events-none'
-                : 'lg:translate-x-0 lg:opacity-100 lg:pointer-events-auto'
+                ? 'lg:-translate-x-10 lg:scale-[0.96] lg:opacity-0 lg:pointer-events-none'
+                : 'lg:translate-x-0 lg:scale-100 lg:opacity-100 lg:pointer-events-auto'
             }`
       }`}
     >
@@ -201,7 +292,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* 液态胶囊分段控件：教材章节 / 机理类型 / 基础精选 */}
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.06)]">
+          <div className="relative grid grid-cols-3 gap-1 p-1 rounded-full bg-black/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5),0_1px_0_rgba(255,255,255,0.06)]">
+            {/* 真实滑动的液态玻璃胶囊滑块 */}
+            <div
+              aria-hidden="true"
+              className={`liquid-active-pill liquid-spring absolute top-1 bottom-1 left-1 rounded-full pointer-events-none z-0 ${
+                segmentIndex === 2 ? 'is-amber' : ''
+              }`}
+              style={{
+                width: 'calc((100% - 1rem) / 3)',
+                transform: `translateX(calc(${segmentIndex} * (100% + 0.25rem)))`,
+              }}
+            />
             <SegmentPillButton
               active={viewMode === 'chapter'}
               onClick={() => onChangeViewMode('chapter')}
@@ -222,7 +324,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* 中部可滚动反应列表 */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2.5 space-y-1.5">
+        <div ref={listRef} className="relative flex-1 min-h-0 overflow-y-auto px-3 py-2.5">
+          {/* 浮动液态玻璃选中指示框：弹簧滑动并形变到新选中项 */}
+          <div
+            aria-hidden="true"
+            className={`liquid-active-pill absolute left-0 top-0 z-0 pointer-events-none ${
+              viewMode === 'basic' && !normalizedQuery ? 'rounded-2xl' : 'rounded-xl'
+            } ${indicatorReady ? 'liquid-spring' : ''}`}
+            style={{
+              width: indicator.width,
+              height: indicator.height,
+              transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
+              opacity: indicator.visible ? 1 : 0,
+            }}
+          >
+            {sweepKey > 0 && <span key={sweepKey} className="liquid-sheen-sweep" />}
+          </div>
+
+          <div className="space-y-1.5">
           {normalizedQuery ? (
             /* 实时搜索过滤模式 */
             <div className="space-y-1.5">
@@ -242,7 +361,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={item.id}
                     item={item}
                     isSelected={selectedReactionId === item.id}
-                    onSelect={onSelectReaction}
+                    onSelect={handleSelect}
                     showSection
                   />
                 ))
@@ -293,7 +412,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               key={item.id}
                               item={item}
                               isSelected={selectedReactionId === item.id}
-                              onSelect={onSelectReaction}
+                              onSelect={handleSelect}
                             />
                           ))}
                         </div>
@@ -322,7 +441,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           key={item.id}
                           item={item}
                           isSelected={selectedReactionId === item.id}
-                          onSelect={onSelectReaction}
+                          onSelect={handleSelect}
                           showSection
                         />
                       ))}
@@ -344,11 +463,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <button
                         key={rxn.id}
                         type="button"
-                        onClick={() => onSelectReaction(rxn.id)}
-                        className={`w-full px-3 py-2.5 rounded-2xl text-left transition-all duration-300 ease-liquid active:scale-[0.98] ${
+                        data-rxn-id={rxn.id}
+                        onClick={() => handleSelect(rxn.id)}
+                        className={`relative z-[1] w-full px-3 py-2.5 rounded-2xl text-left transition-[transform,background-color,box-shadow] duration-300 ease-liquid active:scale-[0.97] ${
                           isSelected
-                            ? 'liquid-active-item text-white'
-                            : 'bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] text-slate-200'
+                            ? 'text-white border border-transparent'
+                            : 'liquid-hover-item bg-white/[0.03] border border-white/[0.06] text-slate-200'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -375,6 +495,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </>
           )}
+          </div>
         </div>
 
         {/* 底部极简晶莹统计栏 */}
@@ -403,11 +524,11 @@ const SegmentPillButton: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className={`py-1.5 px-2 rounded-full text-[11.5px] font-medium whitespace-nowrap transition-all duration-300 ease-liquid active:scale-[0.97] ${
+    className={`relative z-[1] py-1.5 px-2 rounded-full text-[11.5px] font-medium whitespace-nowrap transition-[color,transform] duration-300 ease-liquid active:scale-[0.95] ${
       active
         ? accentAmber
-          ? 'bg-amber-400/22 text-amber-100 shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),0_2px_10px_rgba(0,0,0,0.35)]'
-          : 'bg-white/[0.15] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_2px_10px_rgba(0,0,0,0.35)]'
+          ? 'text-amber-50'
+          : 'text-white'
         : 'text-apple-secondary hover:text-apple-label'
     }`}
   >
@@ -443,11 +564,12 @@ const ReactionItemRow: React.FC<{
   return (
     <button
       type="button"
+      data-rxn-id={item.id}
       onClick={() => onSelect(item.id)}
-      className={`w-full px-3 py-2 rounded-xl text-left transition-all duration-300 ease-liquid active:scale-[0.98] flex items-center justify-between gap-2 ${
+      className={`relative z-[1] w-full px-3 py-2 rounded-xl text-left transition-[transform,background-color,box-shadow] duration-300 ease-liquid active:scale-[0.97] flex items-center justify-between gap-2 ${
         isSelected
-          ? 'liquid-active-item text-white'
-          : 'hover:bg-white/[0.07] text-apple-label'
+          ? 'text-white'
+          : 'liquid-hover-item text-apple-label'
       }`}
     >
       <div className="min-w-0">

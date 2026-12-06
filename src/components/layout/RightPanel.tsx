@@ -63,17 +63,17 @@ export const RightPanel: React.FC<RightPanelProps> = ({
     <aside
       onPointerMove={handleLiquidPointerMove}
       onPointerLeave={handleLiquidPointerLeave}
-      className={`fixed z-50 lg:z-30 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(23.5rem,90vw)] lg:w-[330px] rounded-[24px] liquid-glass flex flex-col transition-all duration-500 ease-liquid ${
+      className={`fixed z-50 lg:z-30 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(23.5rem,90vw)] lg:w-[330px] rounded-[24px] liquid-glass flex flex-col origin-right transition-[transform,opacity] duration-[380ms] ease-liquid ${
         isPresentationMode
-          ? 'translate-x-[calc(100%+2rem)] opacity-0 pointer-events-none'
+          ? 'translate-x-10 scale-[0.96] opacity-0 pointer-events-none'
           : `${
               isOpen
-                ? 'translate-x-0 opacity-100 pointer-events-auto'
-                : 'translate-x-[calc(100%+2rem)] opacity-0 pointer-events-none'
+                ? 'translate-x-0 scale-100 opacity-100 pointer-events-auto'
+                : 'translate-x-10 scale-[0.96] opacity-0 pointer-events-none'
             } ${
               hiddenDesktop
-                ? 'lg:translate-x-[calc(100%+2rem)] lg:opacity-0 lg:pointer-events-none'
-                : 'lg:translate-x-0 lg:opacity-100 lg:pointer-events-auto'
+                ? 'lg:translate-x-10 lg:scale-[0.96] lg:opacity-0 lg:pointer-events-none'
+                : 'lg:translate-x-0 lg:scale-100 lg:opacity-100 lg:pointer-events-auto'
             }`
       }`}
     >
@@ -110,7 +110,12 @@ export const RightPanel: React.FC<RightPanelProps> = ({
         </div>
 
         {/* 内部顺滑滚动主体：分层内嵌次级玻璃卡片 (.liquid-subcard rounded-2xl) */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 short-landscape:p-3 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 short-landscape:p-3">
+          {/* 切换反应 / 条件时以 key 重新挂载，播放轻微的平滑淡入过渡 */}
+          <div
+            key={`${reaction.id}::${conditionLabel ?? ''}::${isBasicMode ? 'basic' : 'full'}`}
+            className="liquid-content-fade space-y-3"
+          >
           {/* 次级卡片 1：标题、教材归属与总反应方程式 */}
           <div className="liquid-subcard rounded-2xl p-3.5 space-y-3">
             <div className="flex items-start justify-between gap-2">
@@ -256,6 +261,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                 </div>
               </div>
             )}
+          </div>
           </div>
         </div>
       </div>
