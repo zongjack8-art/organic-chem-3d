@@ -51,9 +51,10 @@ const DihedralItem: React.FC<{ item: ComputedMeasurement }> = ({ item }) => {
         zIndexRange={[8, 0]}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="px-2 py-0.5 short-landscape:px-1.5 short-landscape:py-0.5 rounded-md bg-purple-950/88 border border-purple-400/55 text-[11px] short-landscape:text-[10px] short-landscape:leading-tight font-mono text-purple-200 whitespace-nowrap shadow-lg backdrop-blur-sm">
-          <span className="text-purple-300/85 mr-1">{item.label}:</span>
-          <span className="font-semibold">{item.valueText}</span>
+        <div className="measure-chip" style={{ borderLeft: '2px solid #c084fc' }}>
+          <span className="measure-chip-dot" style={{ backgroundColor: '#c084fc' }} />
+          <span className="text-apple-secondary">{item.label}</span>
+          <span className="font-mono font-semibold" style={{ color: '#c084fc' }}>{item.valueText}</span>
         </div>
       </Html>
     </group>
@@ -88,9 +89,10 @@ const DistanceItem: React.FC<{ item: ComputedMeasurement }> = ({ item }) => {
         zIndexRange={[8, 0]}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="px-2 py-0.5 short-landscape:px-1.5 short-landscape:py-0.5 rounded-md bg-emerald-950/85 border border-emerald-500/50 text-[11px] short-landscape:text-[10px] short-landscape:leading-tight font-mono text-emerald-300 whitespace-nowrap shadow-lg backdrop-blur-sm">
-          <span className="text-emerald-400/80 mr-1">{item.label}:</span>
-          <span className="font-semibold">{item.valueText}</span>
+        <div className="measure-chip" style={{ borderLeft: '2px solid #34d399' }}>
+          <span className="measure-chip-dot" style={{ backgroundColor: '#34d399' }} />
+          <span className="text-apple-secondary">{item.label}</span>
+          <span className="font-mono font-semibold" style={{ color: '#34d399' }}>{item.valueText}</span>
         </div>
       </Html>
     </group>
@@ -155,9 +157,10 @@ const AngleItem: React.FC<{ item: ComputedMeasurement }> = ({ item }) => {
         zIndexRange={[8, 0]}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="px-2 py-0.5 short-landscape:px-1.5 short-landscape:py-0.5 rounded-md bg-amber-950/85 border border-amber-500/50 text-[11px] short-landscape:text-[10px] short-landscape:leading-tight font-mono text-amber-300 whitespace-nowrap shadow-lg backdrop-blur-sm">
-          <span className="text-amber-400/80 mr-1">{item.label}:</span>
-          <span className="font-semibold">{item.valueText}</span>
+        <div className="measure-chip" style={{ borderLeft: '2px solid #fbbf24' }}>
+          <span className="measure-chip-dot" style={{ backgroundColor: '#fbbf24' }} />
+          <span className="text-apple-secondary">{item.label}</span>
+          <span className="font-mono font-semibold" style={{ color: '#fbbf24' }}>{item.valueText}</span>
         </div>
       </Html>
     </group>

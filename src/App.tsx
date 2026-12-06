@@ -299,7 +299,7 @@ export const App: React.FC = () => {
   const hasOpenMobileDrawer = !isPresentationMode && (isLeftDrawerOpen || isRightDrawerOpen);
 
   return (
-    <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden night-glow-bg text-slate-100 relative select-none">
+    <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden night-glow-bg text-slate-100 select-none">
       {/* 0. 全屏铺底 3D 交互舞台：严格隔离在 z-0 层叠上下文，确保内部 zIndexRange={[8, 0]} 标签绝不穿透上方液态玻璃岛 */}
       <main className="fixed inset-0 w-screen h-[100dvh] z-0 isolate overflow-hidden">
         <ReactionPlayer
@@ -316,7 +316,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* 顶部悬浮辅助胶囊区（z-20）：窄屏抽屉唤醒钮 / 桌面端折叠态唤醒钮 / 双条件路径切换器 */}
-      <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] lg:top-3.5 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-3.5 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-3.5 z-20 flex items-start justify-between gap-2 pointer-events-none">
+      <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 z-20 flex items-start justify-between gap-2 pointer-events-none">
         {/* 左上角：窄屏「目录」按钮 + 桌面端左侧岛折叠后的唤醒胶囊 */}
         <div className="flex items-center gap-2">
           {!isPresentationMode && (

@@ -63,7 +63,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
     <aside
       onPointerMove={handleLiquidPointerMove}
       onPointerLeave={handleLiquidPointerLeave}
-      className={`fixed z-50 lg:z-30 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-3.5 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-3.5 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-3.5 w-[min(23.5rem,90vw)] lg:w-[22.5rem] xl:w-[24rem] rounded-[24px] liquid-glass flex flex-col transition-all duration-500 ease-liquid ${
+      className={`fixed z-50 lg:z-30 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(23.5rem,90vw)] lg:w-[330px] rounded-[24px] liquid-glass flex flex-col transition-all duration-500 ease-liquid ${
         isPresentationMode
           ? 'translate-x-[calc(100%+2rem)] opacity-0 pointer-events-none'
           : `${
@@ -138,7 +138,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             </div>
 
             <div>
-              <h2 className="text-[15px] font-semibold tracking-tight text-white leading-snug break-words whitespace-normal">
+              <h2 className="text-[15px] font-semibold tracking-tight text-apple-label leading-snug break-words whitespace-normal">
                 {basicInfo ? basicInfo.title : reaction.title}
               </h2>
               {conditionLabel && (
@@ -177,7 +177,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
           {/* 次级卡片 2：势能面曲线 (Potential Energy Surface) —— 青紫渐变发光质感 */}
           <div className="liquid-subcard rounded-2xl p-3.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold tracking-wide text-slate-100 truncate">
+              <span className="text-xs font-semibold tracking-wide text-apple-label truncate">
                 势能面曲线 · Potential Energy Surface
               </span>
               <span className="text-xs font-mono tabular-nums font-semibold text-fuchsia-200 bg-fuchsia-500/15 border border-fuchsia-400/25 px-2 py-0.5 rounded-full shrink-0">
@@ -192,7 +192,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
               onSeek={onSeek}
             />
 
-            <p className="text-[10.5px] text-slate-400/80 text-center">
+            <p className="text-[10.5px] text-apple-tertiary text-center">
               点击或拖动曲线可实时定位过渡态 (TS‡) 与中间体
             </p>
           </div>
@@ -214,10 +214,10 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             </div>
 
             <div>
-              <div className="text-[13.5px] font-semibold text-white mb-1.5 leading-snug break-words whitespace-normal">
+              <div className="text-[13.5px] font-semibold text-apple-label mb-1.5 leading-snug break-words whitespace-normal">
                 {snapshot.stageName}
               </div>
-              <p className="text-xs text-slate-200/90 leading-relaxed select-text break-words whitespace-normal">
+              <p className="text-xs text-[rgba(235,235,245,0.82)] leading-relaxed select-text break-words whitespace-normal">
                 {simplifiedStepText ?? snapshot.description}
               </p>
             </div>
@@ -235,9 +235,9 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                   {snapshot.measurements.map((m) => (
                     <div
                       key={m.key}
-                      className="px-3 py-1.5 rounded-xl bg-black/20 border border-white/[0.05] flex items-center justify-between gap-2"
+                      className="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07] flex items-center justify-between gap-2"
                     >
-                      <span className="text-xs text-slate-300/85 truncate">
+                      <span className="text-xs text-apple-secondary truncate">
                         {m.label}
                       </span>
                       <span

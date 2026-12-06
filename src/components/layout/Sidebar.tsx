@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       onPointerMove={handleLiquidPointerMove}
       onPointerLeave={handleLiquidPointerLeave}
-      className={`fixed z-50 lg:z-30 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-3.5 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-3.5 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-3.5 w-[min(19.75rem,86vw)] lg:w-[19.5rem] xl:w-[20.5rem] rounded-[24px] liquid-glass flex flex-col select-none transition-all duration-500 ease-liquid ${
+      className={`fixed z-50 lg:z-30 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(19.75rem,86vw)] lg:w-[280px] rounded-[24px] liquid-glass flex flex-col select-none transition-all duration-500 ease-liquid ${
         isPresentationMode
           ? '-translate-x-[calc(100%+2rem)] opacity-0 pointer-events-none'
           : `${
@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={`搜索 ${availableCount} 套反应、章节或机理...`}
                 aria-label="搜索有机化学反应"
-                className="w-full bg-transparent text-xs text-slate-100 placeholder:text-slate-400/75 focus:outline-none select-text"
+                className="w-full bg-transparent text-xs text-apple-label placeholder:text-apple-tertiary focus:outline-none select-text"
               />
               {searchQuery && (
                 <button
@@ -273,14 +273,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="text-xs font-semibold text-slate-100/95 truncate">
+                            <span className="text-xs font-semibold text-apple-label truncate">
                               {ch.title}
                             </span>
-                            <span className="shrink-0 text-[10px] tabular-nums text-slate-400/80">
+                            <span className="shrink-0 text-[10px] tabular-nums text-apple-secondary">
                               {ch.items.length}
                             </span>
                           </div>
-                          <p className="text-[10.5px] text-slate-400/80 truncate mt-0.5">
+                          <p className="text-[10.5px] text-apple-secondary truncate mt-0.5">
                             {ch.subtitle}
                           </p>
                         </div>
@@ -352,7 +352,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <div className="text-xs font-semibold leading-snug break-words whitespace-normal">
+                          <div className="text-xs font-semibold text-apple-label leading-snug break-words whitespace-normal">
                             {bt.title}
                           </div>
                           <span
@@ -365,7 +365,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             {hasIsotope ? '¹⁸O 示踪' : rxn.mechanismType.split(' ')[0]}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-300/75 line-clamp-2 leading-relaxed">
+                        <p className="mt-1 text-[11px] text-apple-secondary line-clamp-2 leading-relaxed">
                           {bt.bondHints}
                         </p>
                       </button>
@@ -378,12 +378,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* 底部极简晶莹统计栏 */}
-        <div className="px-4 py-2.5 border-t border-white/[0.07] bg-black/15 flex items-center justify-between text-[11px] text-slate-300/80">
+        <div className="px-4 py-2.5 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between text-[11px] text-apple-secondary">
           <span className="flex items-center gap-1.5 truncate">
             <Sparkles className="w-3.5 h-3.5 text-sky-300 shrink-0" />
             <span className="truncate">王积涛《有机化学》3D 库</span>
           </span>
-          <span className="tabular-nums text-slate-400 shrink-0 ml-2">
+          <span className="tabular-nums text-apple-secondary shrink-0 ml-2">
             {viewMode === 'basic'
               ? `精选 ${basicReactions.length} 项`
               : `${availableCount} 套机理`}
@@ -408,7 +408,7 @@ const SegmentPillButton: React.FC<{
         ? accentAmber
           ? 'bg-amber-400/22 text-amber-100 shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),0_2px_10px_rgba(0,0,0,0.35)]'
           : 'bg-white/[0.15] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_2px_10px_rgba(0,0,0,0.35)]'
-        : 'text-slate-400 hover:text-slate-200'
+        : 'text-apple-secondary hover:text-apple-label'
     }`}
   >
     {label}
@@ -447,7 +447,7 @@ const ReactionItemRow: React.FC<{
       className={`w-full px-3 py-2 rounded-xl text-left transition-all duration-300 ease-liquid active:scale-[0.98] flex items-center justify-between gap-2 ${
         isSelected
           ? 'liquid-active-item text-white'
-          : 'hover:bg-white/[0.06] text-slate-200/90 hover:text-white'
+          : 'hover:bg-white/[0.07] text-apple-label'
       }`}
     >
       <div className="min-w-0">
@@ -460,7 +460,7 @@ const ReactionItemRow: React.FC<{
         </div>
         <div
           className={`text-[10.5px] tabular-nums mt-0.5 ${
-            isSelected ? 'text-sky-200/90' : 'text-slate-400/80'
+            isSelected ? 'text-sky-100/90' : 'text-apple-secondary'
           }`}
         >
           {item.textbookSection}

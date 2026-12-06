@@ -161,7 +161,10 @@ export const BottomControls: React.FC<BottomControlsProps> = ({
   return (
     <footer
       aria-label="播放与视图控制栏"
-      className="fixed z-30 left-1/2 -translate-x-1/2 bottom-[max(0.875rem,env(safe-area-inset-bottom))] short-landscape:bottom-[max(0.45rem,env(safe-area-inset-bottom))] max-w-[calc(100vw-1.25rem)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] select-none pointer-events-none"
+      className={`fixed z-30 left-1/2 -translate-x-1/2 bottom-[max(0.875rem,env(safe-area-inset-bottom))] lg:bottom-4 short-landscape:bottom-[max(0.45rem,env(safe-area-inset-bottom))] max-w-[calc(100vw-1.25rem)] ${
+        // 桌面端左右岛展开时，限制胶囊最大宽度避免压住两侧面板（280px + 330px + 外边距）
+        isPresentationMode ? '' : 'lg:max-w-[max(22rem,calc(100vw-720px))]'
+      } pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] select-none pointer-events-none`}
     >
       {/* 关键帧圆点悬停气泡提示 */}
       {hoveredStageText && (

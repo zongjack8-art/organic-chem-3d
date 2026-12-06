@@ -10,6 +10,12 @@ export default {
         'short-landscape': { raw: '(max-width: 1023px) and (max-height: 500px)' },
       },
       colors: {
+        // Apple 系统标签色：主标题纯白与副标题半透明
+        apple: {
+          label: '#f5f5f7',
+          secondary: 'rgba(235, 235, 245, 0.62)',
+          tertiary: 'rgba(235, 235, 245, 0.42)',
+        },
         lab: {
           bg: '#070b14',
           panel: '#0d1424',
