@@ -15,8 +15,9 @@ import {
 } from 'lucide-react';
 import { Keyframe } from '../../types/reaction';
 import { handleLiquidPointerLeave, handleLiquidPointerMove } from '../../utils/specularSheen';
+import { MobileBottomControls } from './MobileBottomControls';
 
-interface BottomControlsProps {
+export interface PlaybackControlsProps {
   isPlaying: boolean;
   speed: 0.5 | 1 | 2;
   progress: number;
@@ -41,7 +42,21 @@ interface BottomControlsProps {
 
 const SPEEDS: Array<0.5 | 1 | 2> = [0.5, 1, 2];
 
-export const BottomControls: React.FC<BottomControlsProps> = ({
+export const BottomControls: React.FC<PlaybackControlsProps & { isMobile: boolean; isCovered: boolean }> = ({
+  isMobile,
+  isCovered,
+  ...props
+}) => {
+  const cycleSpeed = () => {
+    const idx = SPEEDS.indexOf(props.speed);
+    props.onChangeSpeed(SPEEDS[(idx + 1) % SPEEDS.length]);
+  };
+
+  if (isMobile) return isCovered ? null : <MobileBottomControls {...props} onCycleSpeed={cycleSpeed} />;
+  return <DesktopBottomControls {...props} onCycleSpeed={cycleSpeed} />;
+};
+
+const DesktopBottomControls: React.FC<PlaybackControlsProps & { onCycleSpeed: () => void }> = ({
   isPlaying,
   speed,
   progress,
@@ -54,7 +69,7 @@ export const BottomControls: React.FC<BottomControlsProps> = ({
   isPresentationMode,
   onTogglePlay,
   onSeek,
-  onChangeSpeed,
+  onCycleSpeed,
   onToggleOrbitals,
   onToggleArrows,
   onToggleMeasurements,
@@ -108,12 +123,6 @@ export const BottomControls: React.FC<BottomControlsProps> = ({
     });
     return bestIdx;
   }, [milestones, activeKeyframeIndex]);
-
-  const cycleSpeed = () => {
-    const idx = SPEEDS.indexOf(speed);
-    const next = SPEEDS[(idx + 1) % SPEEDS.length];
-    onChangeSpeed(next);
-  };
 
   const handleStepPrev = () => {
     if (milestones.length === 0) {
@@ -271,7 +280,7 @@ export const BottomControls: React.FC<BottomControlsProps> = ({
           {/* 3. 倍速切换液态小胶囊（tabular-nums 防跳动） */}
           <button
             type="button"
-            onClick={cycleSpeed}
+            onClick={onCycleSpeed}
             title="点击切换播放倍速 (0.5x / 1.0x / 2.0x)"
             className="px-2.5 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] text-xs font-mono tabular-nums font-medium text-slate-100 active:scale-[0.95] transition-all duration-200 ease-liquid shrink-0"
           >

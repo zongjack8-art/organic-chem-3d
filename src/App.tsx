@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Activity,
   Atom,
@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   GitBranch,
+  List,
 } from 'lucide-react';
 import { DEFAULT_REACTION_ID, REACTION_MAP } from './data/reactions';
 import { BASIC_CURATED_IDS } from './data/catalog';
@@ -17,7 +18,20 @@ import { ReactionPlayer, ReactionPlayerHandle } from './components/viewer/Reacti
 import { ELEMENT_VISUALS } from './utils/elements';
 import { handleLiquidPointerLeave, handleLiquidPointerMove } from './utils/specularSheen';
 
+function subscribeToViewport(onChange: () => void) {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+}
+
+function getViewportLayout() {
+  if (window.matchMedia('(min-width: 768px)').matches) return 'wide';
+  const { clientWidth, clientHeight } = document.documentElement;
+  return clientWidth < clientHeight ? 'portrait' : 'landscape';
+}
+
 export const App: React.FC = () => {
+  const viewportLayout = useSyncExternalStore(subscribeToViewport, getViewportLayout);
+  const isMobile = viewportLayout !== 'wide';
   const [selectedReactionId, setSelectedReactionId] = useState<string>(DEFAULT_REACTION_ID);
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [progress, setProgress] = useState<number>(0);
@@ -218,6 +232,7 @@ export const App: React.FC = () => {
       }
 
       if (e.code === 'Space') {
+        if (isMobile && tag === 'BUTTON') return;
         e.preventDefault();
         handleTogglePlay();
       } else if (e.code === 'Escape') {
@@ -231,12 +246,27 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleTogglePlay, isPresentationMode, handleExitPresentation]);
+  }, [handleTogglePlay, isPresentationMode, handleExitPresentation, isMobile]);
 
   const handleSelectReaction = useCallback((id: string) => {
     setSelectedReactionId(id);
     setIsLeftDrawerOpen(false);
   }, []);
+
+  const toggleLeftDrawer = () => {
+    setIsRightDrawerOpen(false);
+    setIsLeftDrawerOpen((open) => !open);
+  };
+
+  const toggleRightDrawer = () => {
+    setIsLeftDrawerOpen(false);
+    setIsRightDrawerOpen((open) => !open);
+  };
+
+  const closeDrawers = () => {
+    setIsLeftDrawerOpen(false);
+    setIsRightDrawerOpen(false);
+  };
 
   const handleChangeSidebarMode = useCallback(
     (nextMode: SidebarViewMode) => {
@@ -296,12 +326,54 @@ export const App: React.FC = () => {
     return found?.isotopeTag;
   }, [activeAtoms, snapshot.positions]);
 
-  const hasOpenMobileDrawer = !isPresentationMode && (isLeftDrawerOpen || isRightDrawerOpen);
+  const isMobileSheetOpen = isMobile && !isPresentationMode && isRightDrawerOpen;
+  const showDrawerBackdrop = !isPresentationMode && (isLeftDrawerOpen || (!isMobile && isRightDrawerOpen));
+
+  const variantSwitcher = Boolean(reaction.variants?.length) && (
+    <div
+      onPointerMove={handleLiquidPointerMove}
+      onPointerLeave={handleLiquidPointerLeave}
+      className="pointer-events-auto liquid-pill rounded-full p-1 max-w-full overflow-x-auto no-scrollbar"
+    >
+      <div className="relative z-[3] flex items-center gap-1">
+        <span className="pl-2 pr-1 text-[11px] font-medium text-sky-200/90 hidden sm:inline-flex items-center gap-1 shrink-0">
+          <GitBranch className="w-3 h-3" />
+          <span>条件</span>
+        </span>
+        {reaction.variants?.map((variant) => {
+          const isActive = activeVariant?.id === variant.id;
+          return (
+            <button
+              key={variant.id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => {
+                setSelectedVariantId(variant.id);
+                setIsPlaying(false);
+                setProgress(0);
+              }}
+              className={`shrink-0 px-2.5 py-1 max-md:min-h-10 rounded-full text-[11px] font-medium transition-all duration-300 ease-liquid active:scale-[0.97] ${
+                isActive
+                  ? 'bg-white/[0.16] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),0_2px_8px_rgba(0,0,0,0.35)]'
+                  : 'text-slate-300/80 hover:text-white'
+              }`}
+            >
+              {variant.conditionLabel}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden night-glow-bg text-slate-100 select-none">
+    <div className="lab-app fixed inset-0 h-[100dvh] w-screen overflow-hidden night-glow-bg text-slate-100 select-none">
       {/* 0. 全屏铺底 3D 交互舞台：严格隔离在 z-0 层叠上下文，确保内部 zIndexRange={[8, 0]} 标签绝不穿透上方液态玻璃岛 */}
-      <main className="fixed inset-0 w-screen h-[100dvh] z-0 isolate overflow-hidden">
+      <main
+        className="lab-stage fixed inset-0 w-screen h-[100dvh] z-0 isolate overflow-hidden"
+        data-sheet-open={isMobileSheetOpen}
+        data-presentation={isPresentationMode}
+      >
         <ReactionPlayer
           ref={playerRef}
           reaction={reaction}
@@ -312,20 +384,52 @@ export const App: React.FC = () => {
           showMeasurements={showMeasurements}
           resetCameraCount={resetCameraCount}
           horizontalCameraCount={horizontalCameraCount}
+          isHorizontalView={isHorizontalView}
+          mobileOrientation={viewportLayout === 'wide' ? undefined : viewportLayout}
+          keyframes={activeKeyframes}
         />
       </main>
 
+      {!isPresentationMode && (
+        <header
+          onPointerMove={handleLiquidPointerMove}
+          onPointerLeave={handleLiquidPointerLeave}
+          className="mobile-header fixed z-20 liquid-pill rounded-full flex md:hidden items-center gap-2 p-1"
+        >
+          <button
+            type="button"
+            aria-label="打开反应目录"
+            aria-controls="reaction-catalog"
+            aria-expanded={isLeftDrawerOpen}
+            onClick={toggleLeftDrawer}
+            className="relative z-[3] grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.07] text-sky-200 active:scale-95"
+          >
+            <List className="size-[18px]" aria-hidden="true" />
+          </button>
+          <span className="relative z-[3] min-w-0 flex-1 truncate text-center text-[13px] font-semibold text-apple-label">
+            {reaction.title}
+          </span>
+          <button
+            type="button"
+            aria-label="打开机理讲解"
+            aria-controls="reaction-details"
+            aria-expanded={isRightDrawerOpen}
+            onClick={toggleRightDrawer}
+            className="relative z-[3] grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.07] text-fuchsia-200 active:scale-95"
+          >
+            <Activity className="size-[18px]" aria-hidden="true" />
+          </button>
+        </header>
+      )}
+
       {/* 顶部悬浮辅助胶囊区（z-20）：窄屏抽屉唤醒钮 / 桌面端折叠态唤醒钮 / 双条件路径切换器 */}
-      <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 z-20 flex items-start justify-between gap-2 pointer-events-none">
+      <div className={`fixed top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 z-20 items-start justify-between gap-2 pointer-events-none ${isPresentationMode ? 'flex' : 'hidden md:flex'}`}>
         {/* 左上角：窄屏「目录」按钮 + 桌面端左侧岛折叠后的唤醒胶囊 */}
         <div className="flex items-center gap-2">
           {!isPresentationMode && (
             <button
               type="button"
-              onClick={() => {
-                setIsRightDrawerOpen(false);
-                setIsLeftDrawerOpen((v) => !v);
-              }}
+              onClick={toggleLeftDrawer}
               onPointerMove={handleLiquidPointerMove}
               onPointerLeave={handleLiquidPointerLeave}
               className="lg:hidden pointer-events-auto liquid-pill rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-100 active:scale-[0.96] transition-all duration-300 ease-liquid"
@@ -363,41 +467,7 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {reaction.variants && reaction.variants.length > 0 && (
-            <div
-              onPointerMove={handleLiquidPointerMove}
-              onPointerLeave={handleLiquidPointerLeave}
-              className="pointer-events-auto liquid-pill rounded-full p-1 max-w-full overflow-x-auto no-scrollbar"
-            >
-              <div className="relative z-[3] flex items-center gap-1">
-                <span className="pl-2 pr-1 text-[11px] font-medium text-sky-200/90 hidden sm:inline-flex items-center gap-1 shrink-0">
-                  <GitBranch className="w-3 h-3" />
-                  <span>条件</span>
-                </span>
-                {reaction.variants.map((variant) => {
-                  const isActive = activeVariant?.id === variant.id;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedVariantId(variant.id);
-                        setIsPlaying(false);
-                        setProgress(0);
-                      }}
-                      className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all duration-300 ease-liquid active:scale-[0.97] ${
-                        isActive
-                          ? 'bg-white/[0.16] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),0_2px_8px_rgba(0,0,0,0.35)]'
-                          : 'text-slate-300/80 hover:text-white'
-                      }`}
-                    >
-                      {variant.conditionLabel}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          {variantSwitcher}
         </div>
 
         {/* 右上角：窄屏「机理 / PES」按钮 + 桌面端右侧岛折叠后的小巧悬浮卡片钮 */}
@@ -405,10 +475,7 @@ export const App: React.FC = () => {
           {!isPresentationMode && (
             <button
               type="button"
-              onClick={() => {
-                setIsLeftDrawerOpen(false);
-                setIsRightDrawerOpen((v) => !v);
-              }}
+              onClick={toggleRightDrawer}
               onPointerMove={handleLiquidPointerMove}
               onPointerLeave={handleLiquidPointerLeave}
               className="lg:hidden pointer-events-auto liquid-pill rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-100 active:scale-[0.96] transition-all duration-300 ease-liquid"
@@ -442,9 +509,9 @@ export const App: React.FC = () => {
         </div>
       </div>
 
-      {/* 中下偏上极克制 CPK 原子与相位微图例（纯净模式与手机横屏自动隐藏，完全不遮挡底部大胶囊） */}
+      {/* 中下偏上 CPK 原子与相位图例 */}
       {!isPresentationMode && (
-        <div className="hidden sm:flex short-landscape:hidden fixed z-10 left-1/2 -translate-x-1/2 bottom-[4.65rem] pointer-events-none items-center gap-2.5 px-3 py-1 rounded-full bg-black/25 border border-white/[0.06] backdrop-blur-md text-[10.5px] text-slate-300/80 max-w-[54vw] overflow-hidden whitespace-nowrap">
+        <div className="hidden md:flex short-landscape:hidden fixed z-10 left-1/2 -translate-x-1/2 bottom-[4.65rem] pointer-events-none items-center gap-2.5 px-3 py-1 rounded-full bg-black/25 border border-white/[0.06] backdrop-blur-md text-[10.5px] text-slate-300/80 max-w-[54vw] overflow-hidden whitespace-nowrap">
           {presentElements.map((el) => {
             const vis = ELEMENT_VISUALS[el];
             return (
@@ -485,13 +552,10 @@ export const App: React.FC = () => {
 
       {/* 窄屏 (< 1024px) 抽屉半透明暗夜遮罩：严格设为 z-40 */}
       <div
-        onClick={() => {
-          setIsLeftDrawerOpen(false);
-          setIsRightDrawerOpen(false);
-        }}
+        onClick={closeDrawers}
         aria-hidden="true"
         className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-[3px] transition-opacity duration-300 lg:hidden ${
-          hasOpenMobileDrawer ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          showDrawerBackdrop ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       />
 
@@ -502,6 +566,7 @@ export const App: React.FC = () => {
         viewMode={sidebarMode}
         onChangeViewMode={handleChangeSidebarMode}
         isOpen={isLeftDrawerOpen}
+        isMobile={isMobile}
         onClose={() => setIsLeftDrawerOpen(false)}
         isPresentationMode={isPresentationMode}
         isDesktopCollapsed={isLeftCollapsed}
@@ -514,10 +579,12 @@ export const App: React.FC = () => {
         keyframes={activeKeyframes}
         snapshot={snapshot}
         conditionLabel={activeVariant?.conditionLabel}
+        mobileVariantSwitcher={isMobile ? variantSwitcher : null}
         equationOverride={activeVariant?.equation}
         equationNoteOverride={activeVariant?.equationNote}
         onSeek={handleSeek}
         isOpen={isRightDrawerOpen}
+        isMobile={isMobile}
         onClose={() => setIsRightDrawerOpen(false)}
         isPresentationMode={isPresentationMode}
         isBasicMode={sidebarMode === 'basic'}
@@ -527,6 +594,8 @@ export const App: React.FC = () => {
 
       {/* 3. 底部居中 Apple 悬浮液态玻璃大胶囊控制栏 */}
       <BottomControls
+        isMobile={isMobile}
+        isCovered={isMobileSheetOpen}
         isPlaying={isPlaying}
         speed={speed}
         progress={progress}
@@ -554,7 +623,7 @@ export const App: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 short-landscape:bottom-16 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] px-4 py-2 rounded-full liquid-pill flex items-center gap-2 text-xs text-emerald-100 pointer-events-none"
+          className="mobile-toast fixed bottom-24 short-landscape:bottom-16 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] px-4 py-2 rounded-full liquid-pill flex items-center gap-2 text-xs text-emerald-100 pointer-events-none"
         >
           <span className="relative z-[3] inline-flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />

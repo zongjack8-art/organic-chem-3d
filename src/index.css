@@ -372,3 +372,179 @@ input[type='range'].liquid-range::-moz-range-thumb {
     0 0 12px rgba(56, 189, 248, 0.9),
     0 0 20px rgba(192, 132, 252, 0.55);
 }
+
+@media not all and (min-width: 768px) {
+  .lab-app {
+    --mobile-left: max(12px, calc(env(safe-area-inset-left) + 8px));
+    --mobile-right: max(12px, calc(env(safe-area-inset-right) + 8px));
+    --mobile-top: calc(env(safe-area-inset-top) + 8px);
+    --mobile-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    --mobile-sheet-height: min(56dvh, calc(100dvh - var(--mobile-top) - 50px - min(96px, 28dvh)));
+  }
+
+  .mobile-header,
+  .mobile-playback {
+    left: var(--mobile-left);
+    right: var(--mobile-right);
+    margin-inline: auto;
+  }
+
+  .mobile-header {
+    top: var(--mobile-top);
+    max-width: 25rem;
+    background-color: rgba(12, 18, 30, 0.8);
+  }
+
+  .mobile-playback {
+    bottom: var(--mobile-bottom);
+    max-width: 28rem;
+  }
+
+  .mobile-playback-capsule,
+  .mobile-tools {
+    background-color: rgba(12, 18, 30, 0.78);
+  }
+
+  .lab-stage {
+    inset: calc(var(--mobile-top) + 50px) env(safe-area-inset-right)
+      calc(var(--mobile-bottom) + 50px) env(safe-area-inset-left);
+    width: auto;
+    height: auto;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  .lab-stage[data-sheet-open='true'] {
+    bottom: var(--mobile-sheet-height);
+  }
+
+  .lab-stage[data-presentation='true'] {
+    top: env(safe-area-inset-top);
+  }
+
+  .mobile-catalog,
+  .mobile-sheet {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background-color: rgba(12, 18, 30, 0.9);
+    transition:
+      transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s 380ms;
+  }
+
+  .mobile-catalog {
+    top: var(--mobile-top);
+    bottom: var(--mobile-bottom);
+    left: var(--mobile-left);
+    width: min(85vw, 320px, calc(100vw - var(--mobile-left) - var(--mobile-right)));
+    transform: translateX(calc(-100% - var(--mobile-left)));
+  }
+
+  .mobile-sheet {
+    z-index: 40;
+    inset: auto 0 0;
+    width: auto;
+    height: var(--mobile-sheet-height);
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    transform: translateY(100%);
+  }
+
+  .mobile-catalog[data-open='true'],
+  .mobile-sheet[data-open='true'] {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .mobile-sheet-header,
+  .mobile-sheet-scroll {
+    padding-inline: var(--mobile-left) var(--mobile-right);
+  }
+
+  .mobile-sheet-header {
+    padding-top: 10px;
+    padding-bottom: 2px;
+  }
+
+  .mobile-sheet-scroll {
+    padding-bottom: max(12px, var(--mobile-bottom));
+  }
+
+  .mobile-sheet-conditions .liquid-pill {
+    border-radius: 18px;
+  }
+
+  .mobile-sheet-conditions .liquid-pill > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .mobile-sheet-conditions .liquid-pill > div > span {
+    display: none;
+  }
+
+  .mobile-sheet-conditions button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border-radius: 14px;
+  }
+
+  .mobile-sheet-content svg {
+    max-width: 100%;
+  }
+
+  .mobile-toast {
+    bottom: calc(var(--mobile-bottom) + 104px);
+  }
+
+  .measure-chip {
+    gap: 3px;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+
+  .measure-chip-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .lab-stage[data-sheet-open='true'] :is(.measure-chip, .atom-label) {
+    transform: scale(0.8);
+  }
+
+  @media (orientation: landscape) {
+    .lab-stage[data-sheet-open='true'] :is(.measure-chip, .atom-label) {
+      transform: scale(0.55);
+    }
+
+    .lab-stage[data-sheet-open='true'] .measure-chip-label {
+      display: none;
+    }
+  }
+
+  @media (orientation: landscape) and (min-width: 540px) {
+    .mobile-sheet-content {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 12px;
+    }
+
+    .mobile-sheet-content > :not([hidden]) ~ :not([hidden]) {
+      margin-block: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-catalog,
+    .mobile-sheet {
+      transition: none;
+    }
+  }
+}

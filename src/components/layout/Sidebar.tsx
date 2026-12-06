@@ -21,6 +21,7 @@ interface SidebarProps {
   viewMode: SidebarViewMode;
   onChangeViewMode: (mode: SidebarViewMode) => void;
   isOpen?: boolean;
+  isMobile?: boolean;
   onClose?: () => void;
   isPresentationMode?: boolean;
   isDesktopCollapsed?: boolean;
@@ -33,6 +34,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   viewMode,
   onChangeViewMode,
   isOpen = false,
+  isMobile = false,
   onClose,
   isPresentationMode = false,
   isDesktopCollapsed = false,
@@ -127,6 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, [normalizedQuery]);
 
   const hiddenDesktop = isPresentationMode || isDesktopCollapsed;
+  const mobileDrawerOpen = isMobile && isOpen && !isPresentationMode;
 
   // ===== 浮动液态玻璃选中指示框（Floating Liquid Glass Indicator） =====
   const listRef = useRef<HTMLDivElement>(null);
@@ -188,7 +191,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   useLayoutEffect(() => {
     measureIndicator();
-  }, [measureIndicator, viewMode, normalizedQuery, expandedChapters]);
+  }, [measureIndicator, viewMode, normalizedQuery, expandedChapters, mobileDrawerOpen]);
+
+  useLayoutEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const list = listRef.current;
+    const selected = list?.querySelector('[aria-current="true"]');
+    if (!list || !selected) return;
+
+    const viewport = list.getBoundingClientRect();
+    const row = selected.getBoundingClientRect();
+    if (row.top < viewport.top) {
+      list.scrollTop += row.top - viewport.top - 8;
+    } else if (row.bottom > viewport.bottom) {
+      list.scrollTop += row.bottom - viewport.bottom + 8;
+    }
+  }, [mobileDrawerOpen]);
 
   // 首次成功定位后下一帧再启用弹簧过渡
   useEffect(() => {
@@ -221,9 +239,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
+      id="reaction-catalog"
+      aria-label="反应目录"
+      data-open={isOpen && !isPresentationMode}
       onPointerMove={handleLiquidPointerMove}
       onPointerLeave={handleLiquidPointerLeave}
-      className={`fixed z-50 lg:z-30 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(19.75rem,86vw)] lg:w-[280px] rounded-[24px] liquid-glass flex flex-col select-none origin-left transition-[transform,opacity] duration-[380ms] ease-liquid ${
+      className={`mobile-catalog fixed z-50 lg:z-30 left-[max(0.75rem,env(safe-area-inset-left))] lg:left-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(19.75rem,86vw)] lg:w-[280px] rounded-[24px] liquid-glass flex flex-col select-none origin-left transition-[transform,opacity] duration-[380ms] ease-liquid ${
         isPresentationMode
           ? '-translate-x-10 scale-[0.96] opacity-0 pointer-events-none'
           : `${
@@ -256,7 +277,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="px-3.5 pt-3.5 pb-2.5 short-landscape:p-2.5 border-b border-white/[0.07] space-y-2.5">
           <div className="flex items-center gap-2">
             {/* 极简无描边半透明液态搜索框 */}
-            <div className="flex-1 min-w-0 relative flex items-center rounded-full bg-white/[0.055] hover:bg-white/[0.08] focus-within:bg-white/[0.10] shadow-[inset_0_1px_2px_rgba(0,0,0,0.42),0_1px_0_rgba(255,255,255,0.08)] px-3 py-1.5 transition-colors duration-300">
+            <div className="flex-1 min-w-0 relative flex items-center rounded-full bg-white/[0.055] hover:bg-white/[0.08] focus-within:bg-white/[0.10] shadow-[inset_0_1px_2px_rgba(0,0,0,0.42),0_1px_0_rgba(255,255,255,0.08)] px-3 py-1.5 max-md:min-h-10 transition-colors duration-300">
               <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-2" />
               <input
                 type="text"
@@ -264,7 +285,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={`搜索 ${availableCount} 套反应、章节或机理...`}
                 aria-label="搜索有机化学反应"
-                className="w-full bg-transparent text-xs text-apple-label placeholder:text-apple-tertiary focus:outline-none select-text"
+                className="w-full max-md:min-w-0 bg-transparent text-xs max-md:text-base max-md:placeholder:text-xs text-apple-label placeholder:text-apple-tertiary focus:outline-none select-text"
               />
               {searchQuery && (
                 <button
@@ -283,7 +304,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="lg:hidden p-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 hover:text-white active:scale-[0.95] transition-all shrink-0"
+                className="lg:hidden p-1.5 max-md:grid max-md:size-10 max-md:place-items-center rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 hover:text-white active:scale-[0.95] transition-all shrink-0"
                 aria-label="关闭目录"
               >
                 <X className="w-4 h-4" />
@@ -324,7 +345,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* 中部可滚动反应列表 */}
-        <div ref={listRef} className="relative flex-1 min-h-0 overflow-y-auto px-3 py-2.5">
+        <div ref={listRef} className="relative flex-1 min-h-0 overflow-y-auto max-md:overscroll-y-contain px-3 py-2.5">
           {/* 浮动液态玻璃选中指示框：弹簧滑动并形变到新选中项 */}
           <div
             aria-hidden="true"
@@ -464,6 +485,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         key={rxn.id}
                         type="button"
                         data-rxn-id={rxn.id}
+                        aria-current={isSelected || undefined}
                         onClick={() => handleSelect(rxn.id)}
                         className={`relative z-[1] w-full px-3 py-2.5 rounded-2xl text-left transition-[transform,background-color,box-shadow] duration-300 ease-liquid active:scale-[0.97] ${
                           isSelected
@@ -565,6 +587,7 @@ const ReactionItemRow: React.FC<{
     <button
       type="button"
       data-rxn-id={item.id}
+      aria-current={isSelected || undefined}
       onClick={() => onSelect(item.id)}
       className={`relative z-[1] w-full px-3 py-2 rounded-xl text-left transition-[transform,background-color,box-shadow] duration-300 ease-liquid active:scale-[0.97] flex items-center justify-between gap-2 ${
         isSelected

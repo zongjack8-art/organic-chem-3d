@@ -53,7 +53,7 @@ const DihedralItem: React.FC<{ item: ComputedMeasurement }> = ({ item }) => {
       >
         <div className="measure-chip" style={{ borderLeft: '2px solid #c084fc' }}>
           <span className="measure-chip-dot" style={{ backgroundColor: '#c084fc' }} />
-          <span className="text-apple-secondary">{item.label}</span>
+          <span className="measure-chip-label text-apple-secondary">{item.label}</span>
           <span className="font-mono font-semibold" style={{ color: '#c084fc' }}>{item.valueText}</span>
         </div>
       </Html>
@@ -91,7 +91,7 @@ const DistanceItem: React.FC<{ item: ComputedMeasurement }> = ({ item }) => {
       >
         <div className="measure-chip" style={{ borderLeft: '2px solid #34d399' }}>
           <span className="measure-chip-dot" style={{ backgroundColor: '#34d399' }} />
-          <span className="text-apple-secondary">{item.label}</span>
+          <span className="measure-chip-label text-apple-secondary">{item.label}</span>
           <span className="font-mono font-semibold" style={{ color: '#34d399' }}>{item.valueText}</span>
         </div>
       </Html>
@@ -159,7 +159,7 @@ const AngleItem: React.FC<{ item: ComputedMeasurement }> = ({ item }) => {
       >
         <div className="measure-chip" style={{ borderLeft: '2px solid #fbbf24' }}>
           <span className="measure-chip-dot" style={{ backgroundColor: '#fbbf24' }} />
-          <span className="text-apple-secondary">{item.label}</span>
+          <span className="measure-chip-label text-apple-secondary">{item.label}</span>
           <span className="font-mono font-semibold" style={{ color: '#fbbf24' }}>{item.valueText}</span>
         </div>
       </Html>

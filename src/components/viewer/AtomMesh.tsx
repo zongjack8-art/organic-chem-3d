@@ -97,14 +97,14 @@ export const AtomMesh: React.FC<AtomMeshProps> = ({ atom, position }) => {
           style={{ pointerEvents: 'none' }}
         >
           {atom.isotopeTag ? (
-            <div className="px-1.5 py-0.5 short-landscape:leading-tight rounded-md bg-amber-950/90 border border-amber-400/75 text-[10px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-[0_0_10px_rgba(245,158,11,0.4)]">
+            <div className="atom-label px-1.5 py-0.5 short-landscape:leading-tight rounded-md bg-amber-950/90 border border-amber-400/75 text-[10px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-[0_0_10px_rgba(245,158,11,0.4)]">
               <span>{atom.isotopeTag}</span>
               {atom.label && (
                 <span className="ml-1 font-normal text-amber-300/90">{atom.label}</span>
               )}
             </div>
           ) : (
-            <div className="px-1.5 py-0.5 short-landscape:leading-tight rounded bg-slate-900/80 border border-slate-700/70 text-[10px] font-mono text-slate-200 whitespace-nowrap shadow-sm">
+            <div className="atom-label px-1.5 py-0.5 short-landscape:leading-tight rounded bg-slate-900/80 border border-slate-700/70 text-[10px] font-mono text-slate-200 whitespace-nowrap shadow-sm">
               {atom.label}
             </div>
           )}

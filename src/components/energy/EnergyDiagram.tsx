@@ -7,6 +7,7 @@ interface EnergyDiagramProps {
   progress: number;
   currentEnergy: number;
   onSeek: (t: number) => void;
+  allowTouchScroll?: boolean;
 }
 
 const WIDTH = 340;
@@ -21,8 +22,10 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
   progress,
   currentEnergy,
   onSeek,
+  allowTouchScroll = false,
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const plotW = WIDTH - PAD_LEFT - PAD_RIGHT;
   const plotH = HEIGHT - PAD_TOP - PAD_BOTTOM;
 
@@ -99,6 +102,22 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
 
   const handlePointer = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!svgRef.current) return;
+    if (allowTouchScroll && e.pointerType === 'touch') {
+      if (!e.isPrimary) return;
+      if (e.type === 'pointerdown') {
+        touchOrigin.current = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      if (!touchOrigin.current) return;
+
+      // 允许从曲线上竖向滚动面板。横向拖动和轻触仍可定位反应进度。
+      const dx = Math.abs(e.clientX - touchOrigin.current.x);
+      const dy = Math.abs(e.clientY - touchOrigin.current.y);
+      if (e.type === 'pointerup') touchOrigin.current = null;
+      if (dy > Math.max(6, dx) || (e.type === 'pointermove' && dx < 6)) return;
+    } else if (e.type === 'pointerup') {
+      return;
+    }
     if (e.type === 'pointermove' && e.buttons !== 1) return;
     const rect = svgRef.current.getBoundingClientRect();
     const relX = ((e.clientX - rect.left) / rect.width) * WIDTH;
@@ -111,9 +130,11 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
       <svg
         ref={svgRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="block w-full short-landscape:w-auto short-landscape:mx-auto h-auto short-landscape:h-32 cursor-crosshair select-none touch-none rounded-xl bg-black/20 border border-white/[0.06]"
+        className={`block w-full short-landscape:w-auto short-landscape:mx-auto h-auto short-landscape:h-32 cursor-crosshair select-none rounded-xl bg-black/20 border border-white/[0.06] ${allowTouchScroll ? 'touch-pan-y' : 'touch-none'}`}
         onPointerDown={handlePointer}
         onPointerMove={handlePointer}
+        onPointerUp={handlePointer}
+        onPointerCancel={() => { touchOrigin.current = null; }}
       >
         <defs>
           {/* 青紫粉水平流光描边渐变 */}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import {
   Activity,
   BookMarked,
@@ -20,10 +20,12 @@ interface RightPanelProps {
   keyframes: Keyframe[];
   snapshot: FrameSnapshot;
   conditionLabel?: string;
+  mobileVariantSwitcher?: React.ReactNode;
   equationOverride?: string;
   equationNoteOverride?: string;
   onSeek: (t: number) => void;
   isOpen?: boolean;
+  isMobile?: boolean;
   onClose?: () => void;
   isPresentationMode?: boolean;
   isBasicMode?: boolean;
@@ -36,16 +38,19 @@ export const RightPanel: React.FC<RightPanelProps> = ({
   keyframes,
   snapshot,
   conditionLabel,
+  mobileVariantSwitcher,
   equationOverride,
   equationNoteOverride,
   onSeek,
   isOpen = false,
+  isMobile = false,
   onClose,
   isPresentationMode = false,
   isBasicMode = false,
   isDesktopCollapsed = false,
   onToggleDesktopCollapse,
 }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const activeEquation = equationOverride ?? reaction.equation;
   const activeEquationNote = equationNoteOverride ?? reaction.equationNote;
 
@@ -59,11 +64,18 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 
   const hiddenDesktop = isPresentationMode || isDesktopCollapsed;
 
+  useLayoutEffect(() => {
+    if (isMobile && scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [isMobile, reaction.id, isBasicMode]);
+
   return (
     <aside
+      id="reaction-details"
+      aria-label="反应机理与势能面解析"
+      data-open={isOpen && !isPresentationMode}
       onPointerMove={handleLiquidPointerMove}
       onPointerLeave={handleLiquidPointerLeave}
-      className={`fixed z-50 lg:z-30 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(23.5rem,90vw)] lg:w-[330px] rounded-[24px] liquid-glass flex flex-col origin-right transition-[transform,opacity] duration-[380ms] ease-liquid ${
+      className={`mobile-sheet fixed z-50 lg:z-30 right-[max(0.75rem,env(safe-area-inset-right))] lg:right-4 top-[max(0.75rem,env(safe-area-inset-top))] lg:top-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] lg:bottom-4 w-[min(23.5rem,90vw)] lg:w-[330px] rounded-[24px] liquid-glass flex flex-col origin-right transition-[transform,opacity] duration-[380ms] ease-liquid ${
         isPresentationMode
           ? 'translate-x-10 scale-[0.96] opacity-0 pointer-events-none'
           : `${
@@ -90,9 +102,10 @@ export const RightPanel: React.FC<RightPanelProps> = ({
         </button>
       )}
 
-      <div className="relative z-[3] flex flex-col h-full min-h-0 overflow-hidden rounded-[24px]">
+      <div className="relative z-[3] flex flex-col h-full min-h-0 overflow-hidden rounded-[24px] max-md:rounded-b-none">
         {/* 窄屏顶部关闭栏 */}
-        <div className="lg:hidden shrink-0 px-4 py-2.5 short-landscape:py-2 border-b border-white/[0.07] flex items-center justify-between">
+        <div className="mobile-sheet-header max-md:relative lg:hidden shrink-0 px-4 py-2.5 short-landscape:py-2 border-b border-white/[0.07] flex items-center justify-between">
+          <span aria-hidden="true" className="md:hidden absolute left-1/2 top-1.5 -translate-x-1/2 h-1 w-9 rounded-full bg-white/30" />
           <span className="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
             <Activity className="w-3.5 h-3.5 text-fuchsia-400" />
             <span>{basicInfo ? '基础精选断键规律与解析' : '反应机理与势能面解析'}</span>
@@ -101,7 +114,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 hover:text-white active:scale-[0.95] transition-all"
+              className="p-1.5 max-md:grid max-md:size-10 max-md:place-items-center max-md:shrink-0 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-slate-300 hover:text-white active:scale-[0.95] transition-all"
               aria-label="关闭解析面板"
             >
               <X className="w-4 h-4" />
@@ -110,11 +123,12 @@ export const RightPanel: React.FC<RightPanelProps> = ({
         </div>
 
         {/* 内部顺滑滚动主体：分层内嵌次级玻璃卡片 (.liquid-subcard rounded-2xl) */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 short-landscape:p-3">
+        <div ref={scrollRef} className="mobile-sheet-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 short-landscape:p-3">
+          {mobileVariantSwitcher && <div className="mobile-sheet-conditions mb-2 md:hidden">{mobileVariantSwitcher}</div>}
           {/* 切换反应 / 条件时以 key 重新挂载，播放轻微的平滑淡入过渡 */}
           <div
             key={`${reaction.id}::${conditionLabel ?? ''}::${isBasicMode ? 'basic' : 'full'}`}
-            className="liquid-content-fade space-y-3"
+            className="mobile-sheet-content liquid-content-fade space-y-3"
           >
           {/* 次级卡片 1：标题、教材归属与总反应方程式 */}
           <div className="liquid-subcard rounded-2xl p-3.5 space-y-3">
@@ -153,7 +167,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
               )}
             </div>
 
-            <div className="pt-2.5 border-t border-white/[0.08]">
+            <div className="pt-2.5 border-t border-white/[0.08] max-md:overflow-x-auto max-md:overscroll-x-contain">
               <ChemicalEquation equation={activeEquation} note={activeEquationNote} />
             </div>
           </div>
@@ -195,6 +209,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
               progress={snapshot.t}
               currentEnergy={snapshot.energy}
               onSeek={onSeek}
+              allowTouchScroll={isMobile}
             />
 
             <p className="text-[10.5px] text-apple-tertiary text-center">

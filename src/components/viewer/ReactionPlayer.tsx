@@ -1,9 +1,10 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Grid, TrackballControls } from '@react-three/drei';
 import type { TrackballControls as TrackballControlsImpl } from 'three-stdlib';
-import { AtomDef, ReactionData } from '../../types/reaction';
+import { AtomDef, Keyframe, ReactionData } from '../../types/reaction';
+import { ELEMENT_VISUALS } from '../../utils/elements';
 import { FrameSnapshot } from '../../utils/interpolation';
 import { AtomMesh } from './AtomMesh';
 import { BondMesh } from './BondMesh';
@@ -18,12 +19,67 @@ export interface ReactionPlayerHandle {
 interface ReactionPlayerProps {
   reaction: ReactionData;
   atoms?: AtomDef[];
+  keyframes: Keyframe[];
   snapshot: FrameSnapshot;
   showOrbitals: boolean;
   showArrows: boolean;
   showMeasurements: boolean;
   resetCameraCount: number;
   horizontalCameraCount: number;
+  mobileOrientation?: 'portrait' | 'landscape';
+  isHorizontalView: boolean;
+}
+
+const DEFAULT_FOV = 42;
+
+function getMobileBounds(atoms: AtomDef[], keyframes: Keyframe[]) {
+  const paddingByAtom = new Map(atoms.map((atom) => {
+    const radius = atom.radius ?? ELEMENT_VISUALS[atom.element].radius;
+    return [atom.id, atom.showHalo || atom.highlightColor ? radius * 1.75 : radius];
+  }));
+
+  for (const { orbitals } of keyframes) {
+    for (const orbital of orbitals ?? []) {
+      // 最外侧叶瓣距原子中心约为轨道 scale 的 1.2 倍。
+      const padding = 1.2 * (orbital.scale ?? 1);
+      paddingByAtom.set(orbital.atomId, Math.max(paddingByAtom.get(orbital.atomId) ?? 0, padding));
+    }
+  }
+
+  const bounds = new THREE.Box3();
+  const corner = new THREE.Vector3();
+  for (const { positions } of keyframes) {
+    for (const [id, position] of Object.entries(positions)) {
+      const padding = paddingByAtom.get(id) ?? 0;
+      bounds.expandByPoint(corner.set(...position).subScalar(padding));
+      bounds.expandByPoint(corner.set(...position).addScalar(padding));
+    }
+  }
+  return bounds.isEmpty() ? null : bounds;
+}
+
+function getMobileCameraView(bounds: THREE.Box3, distance: number, scale: number, horizontal: boolean) {
+  const target = bounds.getCenter(new THREE.Vector3());
+  const position = target.clone().add(new THREE.Vector3(0, horizontal ? 0 : 1.6, distance).multiplyScalar(scale));
+  const up = horizontal ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+  const viewMatrix = new THREE.Matrix4().lookAt(position, target, up).setPosition(position).invert();
+  const corner = new THREE.Vector3();
+  let horizontalTangent = 0;
+  let verticalTangent = 0;
+
+  // 以整条反应路径为取景范围，窄屏或半屏中播放时无需逐帧改变镜头。
+  for (const x of [bounds.min.x, bounds.max.x]) {
+    for (const y of [bounds.min.y, bounds.max.y]) {
+      for (const z of [bounds.min.z, bounds.max.z]) {
+        corner.set(x, y, z).applyMatrix4(viewMatrix);
+        const depth = Math.max(0.1, -corner.z);
+        horizontalTangent = Math.max(horizontalTangent, Math.abs(corner.x) / depth);
+        verticalTangent = Math.max(verticalTangent, Math.abs(corner.y) / depth);
+      }
+    }
+  }
+
+  return { target, position, up, horizontalTangent, verticalTangent };
 }
 
 const CameraController: React.FC<{
@@ -32,24 +88,51 @@ const CameraController: React.FC<{
   reactionId: string;
   defaultDist: number;
   targetY: number;
-}> = ({ resetCount, horizontalCount, reactionId, defaultDist, targetY }) => {
+  mobileBounds: THREE.Box3 | null;
+  mobileDistanceScale: number;
+  isHorizontalView: boolean;
+}> = ({ resetCount, horizontalCount, reactionId, defaultDist, targetY, mobileBounds, mobileDistanceScale, isHorizontalView }) => {
   const controlsRef = useRef<TrackballControlsImpl>(null);
-  const { camera } = useThree();
+  const camera = useThree((state) => state.camera);
+  const aspect = useThree(({ size }) => size.width / Math.max(1, size.height));
+  const mobileView = useMemo(
+    () => mobileBounds ? getMobileCameraView(mobileBounds, defaultDist, mobileDistanceScale, isHorizontalView) : null,
+    [mobileBounds, defaultDist, mobileDistanceScale, isHorizontalView]
+  );
+
+  useLayoutEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    let fov = DEFAULT_FOV;
+    if (mobileView && aspect > 0) {
+      const tangent = Math.max(mobileView.verticalTangent, mobileView.horizontalTangent / aspect);
+      fov = Math.max(fov, THREE.MathUtils.radToDeg(2 * Math.atan(tangent / 0.9)));
+    }
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, aspect, mobileView]);
 
   // 重置为默认正立正面视角 (Y 轴朝上)
   useEffect(() => {
-    camera.position.set(0, targetY + 1.6, defaultDist);
-    camera.up.set(0, 1, 0);
-    camera.lookAt(0, targetY, 0);
+    const target = mobileView?.target ?? new THREE.Vector3(0, targetY, 0);
+    if (mobileView) {
+      camera.position.copy(mobileView.position);
+      camera.up.copy(mobileView.up);
+    } else {
+      camera.position.set(0, targetY + 1.6, defaultDist);
+      camera.up.set(0, 1, 0);
+    }
+    camera.lookAt(target);
     if (controlsRef.current) {
-      controlsRef.current.target.set(0, targetY, 0);
+      controlsRef.current.target.copy(target);
       controlsRef.current.update();
     }
-  }, [resetCount, reactionId, defaultDist, targetY, camera]);
+  }, [resetCount, reactionId, defaultDist, targetY, camera, mobileView]);
 
   // 一键切换为横置视角 (camera.up 设为 (1, 0, 0)，将垂直 Y 轴反应旋转 90° 为沿水平 X 轴自左向右推进)
   useEffect(() => {
-    if (horizontalCount === 0) return;
+    if (horizontalCount === 0 || mobileView) return;
     camera.position.set(0, targetY, defaultDist + 0.3);
     camera.up.set(1, 0, 0);
     camera.lookAt(0, targetY, 0);
@@ -57,7 +140,7 @@ const CameraController: React.FC<{
       controlsRef.current.target.set(0, targetY, 0);
       controlsRef.current.update();
     }
-  }, [horizontalCount, defaultDist, targetY, camera]);
+  }, [horizontalCount, defaultDist, targetY, camera, mobileView]);
 
   return (
     <TrackballControls
@@ -147,16 +230,24 @@ const SceneExportBridge: React.FC<{
 export const ReactionPlayer = forwardRef<ReactionPlayerHandle, ReactionPlayerProps>(({
   reaction,
   atoms,
+  keyframes,
   snapshot,
   showOrbitals,
   showArrows,
   showMeasurements,
   resetCameraCount,
   horizontalCameraCount,
+  mobileOrientation,
+  isHorizontalView,
 }, ref) => {
   const activeAtoms = atoms ?? reaction.atoms;
   const defaultDist = reaction.cameraDistance ?? 8.4;
   const targetY = reaction.cameraTargetY ?? 0.25;
+  const isMobile = Boolean(mobileOrientation);
+  const mobileBounds = useMemo(
+    () => isMobile ? getMobileBounds(activeAtoms, keyframes) : null,
+    [isMobile, activeAtoms, keyframes]
+  );
 
   const gridGroupRef = useRef<THREE.Group>(null);
   const exportFnRef = useRef<((filename: string) => Promise<boolean>) | null>(null);
@@ -173,12 +264,13 @@ export const ReactionPlayer = forwardRef<ReactionPlayerHandle, ReactionPlayerPro
   );
 
   return (
-    <div className="w-full h-full relative z-0 isolate touch-none">
+    <div className="w-full h-full relative z-0 isolate touch-none max-md:overscroll-none">
       <Canvas
         className="touch-none"
         style={{ touchAction: 'none', background: 'transparent' }}
         shadows
-        camera={{ position: [0, targetY + 1.6, defaultDist], fov: 42, near: 0.1, far: 100 }}
+        dpr={[1, 2]}
+        camera={{ position: [0, targetY + 1.6, defaultDist], fov: DEFAULT_FOV, near: 0.1, far: 100 }}
         gl={{ alpha: true, antialias: true }}
         onCreated={({ gl }) => {
           gl.setClearColor(0x000000, 0);
@@ -198,6 +290,9 @@ export const ReactionPlayer = forwardRef<ReactionPlayerHandle, ReactionPlayerPro
           reactionId={reaction.id}
           defaultDist={defaultDist}
           targetY={targetY}
+          mobileBounds={mobileBounds}
+          mobileDistanceScale={mobileOrientation === 'portrait' ? 1.3 : 1}
+          isHorizontalView={isMobile && isHorizontalView}
         />
 
         {/* 底部全息坐标网格底座（截图时自动隐藏） */}
