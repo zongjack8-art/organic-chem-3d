@@ -22,9 +22,27 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"Fira Code"', 'Consolas', 'monospace'],
-      }
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Display"',
+          '"SF Pro Text"',
+          '"PingFang SC"',
+          '"Inter"',
+          '"Microsoft YaHei"',
+          'sans-serif',
+        ],
+        mono: [
+          '"SF Mono"',
+          '"JetBrains Mono"',
+          '"Fira Code"',
+          'Consolas',
+          'monospace',
+        ],
+      },
+      transitionTimingFunction: {
+        liquid: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
     },
   },
   plugins: [],

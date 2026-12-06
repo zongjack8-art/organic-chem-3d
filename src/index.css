@@ -6,18 +6,156 @@
   html,
   body {
     overscroll-behavior: none;
+    background-color: #05070c;
   }
 
   body {
-    background-color: #070b14;
-    color: #e2e8f0;
-    font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
-/* 隐藏移动端横向工具条滚动条 */
+/* 暗夜微光全屏画布背景：纯粹深黑基底 + 左右克制深蓝/淡紫微光点缀 */
+.night-glow-bg {
+  background:
+    radial-gradient(circle at 12% 50%, rgba(28, 42, 74, 0.44) 0%, rgba(5, 7, 12, 0) 58%),
+    radial-gradient(circle at 88% 50%, rgba(48, 22, 68, 0.34) 0%, rgba(5, 7, 12, 0) 58%),
+    radial-gradient(circle at 50% 46%, rgba(18, 36, 64, 0.20) 0%, rgba(5, 7, 12, 0) 62%),
+    #05070c;
+}
+
+/* ==========================================================================
+   Apple Liquid Glass 物理级折射与反光系统 (.liquid-glass / .liquid-pill)
+   ========================================================================== */
+.liquid-glass,
+.liquid-pill {
+  --mx: -999px;
+  --my: -999px;
+  --sheen-opacity: 0;
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(24, 30, 44, 0.46) 0%,
+    rgba(16, 20, 30, 0.40) 52%,
+    rgba(20, 22, 36, 0.44) 100%
+  );
+  backdrop-filter: blur(28px) saturate(210%) contrast(1.06) brightness(1.08);
+  -webkit-backdrop-filter: blur(28px) saturate(210%) contrast(1.06) brightness(1.08);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.46),
+    inset 1px 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 -1px 1px rgba(192, 132, 252, 0.14),
+    inset 0 0 18px rgba(255, 255, 255, 0.05),
+    0 24px 64px -12px rgba(0, 0, 0, 0.68),
+    0 6px 24px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* 边缘非均匀折光描边（Refractive Rim）：左上锐利洁白镜面高光 -> 侧边与底部微弱冷青/淡紫色散折光 */
+.liquid-glass::before,
+.liquid-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.24) 24%,
+    rgba(255, 255, 255, 0.09) 52%,
+    rgba(56, 189, 248, 0.22) 78%,
+    rgba(192, 132, 252, 0.28) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 动态镜面流光（Specular Sheen）：鼠标跟随径向高光 + 顶部静态微弱玻璃切面斜光 */
+.liquid-glass::after,
+.liquid-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      280px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, calc(0.14 * var(--sheen-opacity))),
+      rgba(186, 230, 253, calc(0.04 * var(--sheen-opacity))) 40%,
+      transparent 70%
+    ),
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.065) 0%,
+      rgba(255, 255, 255, 0.012) 28%,
+      transparent 52%
+    );
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 内嵌次级玻璃卡片（用于右侧方程式、势能面、机理与读数分层） */
+.liquid-subcard {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(12, 16, 26, 0.36) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 12px rgba(255, 255, 255, 0.02),
+    0 10px 28px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* 左侧目录选中态液态高光胶囊（对齐参考图青紫流光边缘 + 镜面高光） */
+.liquid-active-item {
+  position: relative;
+  background: linear-gradient(
+    92deg,
+    rgba(56, 189, 248, 0.20) 0%,
+    rgba(99, 102, 241, 0.14) 50%,
+    rgba(192, 132, 252, 0.22) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 1px rgba(192, 132, 252, 0.28),
+    0 0 20px -3px rgba(56, 189, 248, 0.28),
+    0 0 24px -5px rgba(192, 132, 252, 0.26);
+}
+
+.liquid-active-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(125, 211, 252, 0.45) 45%,
+    rgba(216, 180, 254, 0.58) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 隐藏滚动条辅助类 */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -26,52 +164,63 @@
   scrollbar-width: none;
 }
 
-/* 自定义深色实验室滚动条 */
+/* 极简半透明液态玻璃细滚动条 */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(13, 20, 36, 0.8);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.25);
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.5);
+  background: rgba(255, 255, 255, 0.28);
 }
 
-/* 科技感滑块样式 */
-input[type='range'].lab-slider {
+/* 底部悬浮胶囊连续进度滑块透明热区 */
+input[type='range'].liquid-range {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
 }
 
-input[type='range'].lab-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 9999px;
+input[type='range'].liquid-range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
 }
 
-input[type='range'].lab-slider::-webkit-slider-thumb {
+input[type='range'].liquid-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #38bdf8;
-  border: 2px solid #e0f2fe;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
-  margin-top: -5px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid rgba(125, 211, 252, 0.9);
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.9),
+    0 0 20px rgba(192, 132, 252, 0.55);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-input[type='range'].lab-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 1);
+input[type='range'].liquid-range::-webkit-slider-thumb:hover {
+  transform: scale(1.22);
+}
+
+input[type='range'].liquid-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid rgba(125, 211, 252, 0.9);
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.9),
+    0 0 20px rgba(192, 132, 252, 0.55);
 }

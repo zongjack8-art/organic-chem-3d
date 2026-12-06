@@ -385,7 +385,7 @@ export const ChemicalEquation: React.FC<ChemicalEquationProps> = ({
 
       {/* 中文物质名称转化对照说明 */}
       {note && (
-        <div className="pt-2 border-t border-slate-800/80 text-xs text-slate-400 leading-relaxed break-words whitespace-normal">
+        <div className="pt-2 border-t border-white/[0.08] text-xs text-slate-300/80 leading-relaxed break-words whitespace-normal">
           {note}
         </div>
       )}

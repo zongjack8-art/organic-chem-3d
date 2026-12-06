@@ -10,11 +10,11 @@ interface EnergyDiagramProps {
 }
 
 const WIDTH = 340;
-const HEIGHT = 195;
-const PAD_LEFT = 36;
-const PAD_RIGHT = 18;
-const PAD_TOP = 26;
-const PAD_BOTTOM = 28;
+const HEIGHT = 182;
+const PAD_LEFT = 32;
+const PAD_RIGHT = 16;
+const PAD_TOP = 24;
+const PAD_BOTTOM = 26;
 
 export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
   keyframes,
@@ -45,7 +45,6 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
     const baselineY = PAD_TOP + plotH;
     const dArea = `${dLine} L ${toX(1).toFixed(1)} ${baselineY} L ${toX(0).toFixed(1)} ${baselineY} Z`;
 
-    // 仅识别并渲染真正的势能面驻点：起点、终点、局部极大值(TS‡)、局部极小值(中间体)
     const markers: Array<{
       t: number;
       x: number;
@@ -61,28 +60,25 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
       const isLast = idx === keyframes.length - 1 && Math.abs(kf.t - 1) < 1e-4;
       if (idx === 0) {
         tag = '反应物';
-        badgeColor = '#38bdf8';
+        badgeColor = '#7dd3fc';
       } else if (isLast) {
-        // 严格限定只有最后一个关键帧 (t === 1) 才能标注为「产物」
         tag = '产物';
-        badgeColor = '#34d399';
+        badgeColor = '#f472b6';
       } else if (idx > 0 && idx < keyframes.length - 1) {
         const prevE = keyframes[idx - 1].energy;
         const nextE = keyframes[idx + 1].energy;
         if (kf.energy > prevE && kf.energy >= nextE) {
           tag = 'TS‡';
-          badgeColor = '#fb7185';
+          badgeColor = '#e879f9';
         } else if (
           (kf.energy < prevE && kf.energy <= nextE) ||
           (kf.energy <= prevE && kf.energy < nextE)
         ) {
-          // 中间过程出现的任何局部能量波谷一律标注为「中间体」
           tag = '中间体';
-          badgeColor = '#fbbf24';
+          badgeColor = '#a5b4fc';
         }
       }
 
-      // 若关键帧数 <= 6 且无拐点（如早期接近帧），保留淡灰小圆点；若关键帧数较多（如 13 帧），仅渲染驻点
       if (tag || keyframes.length <= 6) {
         markers.push({
           t: kf.t,
@@ -96,7 +92,7 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
     });
 
     return { linePath: dLine, areaPath: dArea, stationMarkers: markers };
-  }, [keyframes]);
+  }, [keyframes, plotH, plotW]);
 
   const curX = toX(progress);
   const curY = toY(currentEnergy);
@@ -115,31 +111,56 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
       <svg
         ref={svgRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="block w-full short-landscape:w-auto short-landscape:mx-auto h-auto short-landscape:h-36 cursor-crosshair select-none touch-none rounded-lg bg-slate-950/75 border border-slate-800/80"
+        className="block w-full short-landscape:w-auto short-landscape:mx-auto h-auto short-landscape:h-32 cursor-crosshair select-none touch-none rounded-xl bg-black/20 border border-white/[0.06]"
         onPointerDown={handlePointer}
         onPointerMove={handlePointer}
       >
         <defs>
-          <linearGradient id="energyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fb7185" stopOpacity="0.28" />
-            <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#0f172a" stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id="energyStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+          {/* 青紫粉水平流光描边渐变 */}
+          <linearGradient id="pesStrokeGrad" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="50%" stopColor="#fb7185" />
-            <stop offset="100%" stopColor="#34d399" />
+            <stop offset="38%" stopColor="#818cf8" />
+            <stop offset="72%" stopColor="#d946ef" />
+            <stop offset="100%" stopColor="#f472b6" />
           </linearGradient>
-          <filter id="glowDot" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
+
+          {/* 曲线下方柔和青紫微光填充 */}
+          <linearGradient id="pesAreaGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.18" />
+            <stop offset="52%" stopColor="#c084fc" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#f472b6" stopOpacity="0.03" />
+          </linearGradient>
+
+          <linearGradient id="pesVerticalFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="88%" stopColor="#ffffff" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </linearGradient>
+
+          <mask id="pesAreaMask">
+            <rect x="0" y="0" width={WIDTH} height={HEIGHT} fill="url(#pesVerticalFade)" />
+          </mask>
+
+          {/* 曲线外发光滤镜 */}
+          <filter id="pesCurveGlow" x="-20%" y="-30%" width="140%" height="160%">
+            <feGaussianBlur stdDeviation="4.2" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+
+          {/* 当前状态圆珠高亮光晕 */}
+          <filter id="pesDotGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="4" result="glow" />
+            <feMerge>
+              <feMergeNode in="glow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
-        {/* 背景水平等势能参考线 */}
+        {/* 背景水平微弱参考线 */}
         {[25, 50, 75].map((val) => {
           const y = toY(val);
           return (
@@ -149,59 +170,72 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
               y1={y}
               x2={WIDTH - PAD_RIGHT}
               y2={y}
-              stroke="#1e293b"
-              strokeDasharray="3 3"
+              stroke="rgba(255,255,255,0.06)"
+              strokeDasharray="2.5 3.5"
               strokeWidth="1"
             />
           );
         })}
 
-        {/* 坐标轴 */}
+        {/* 极简半透明坐标轴 */}
         <line
           x1={PAD_LEFT}
-          y1={PAD_TOP}
+          y1={PAD_TOP - 4}
           x2={PAD_LEFT}
           y2={HEIGHT - PAD_BOTTOM}
-          stroke="#475569"
-          strokeWidth="1.2"
+          stroke="rgba(255,255,255,0.18)"
+          strokeWidth="1"
         />
         <line
           x1={PAD_LEFT}
           y1={HEIGHT - PAD_BOTTOM}
           x2={WIDTH - PAD_RIGHT}
           y2={HEIGHT - PAD_BOTTOM}
-          stroke="#475569"
-          strokeWidth="1.2"
+          stroke="rgba(255,255,255,0.18)"
+          strokeWidth="1"
         />
 
         {/* 轴标题 */}
         <text
-          x={14}
+          x={13}
           y={HEIGHT / 2}
-          fill="#94a3b8"
-          fontSize="10"
+          fill="rgba(203,213,225,0.62)"
+          fontSize="9.5"
           textAnchor="middle"
-          transform={`rotate(-90, 14, ${HEIGHT / 2})`}
+          transform={`rotate(-90, 13, ${HEIGHT / 2})`}
         >
-          相对势能 E
+          Energy
         </text>
         <text
           x={PAD_LEFT + plotW / 2}
           y={HEIGHT - 7}
-          fill="#94a3b8"
-          fontSize="10"
+          fill="rgba(203,213,225,0.62)"
+          fontSize="9.5"
           textAnchor="middle"
         >
-          反应坐标 (Reaction Coordinate) →
+          Reaction Coordinate →
         </text>
 
-        {/* 曲线下渐变填充与势能主曲线 */}
-        <path d={areaPath} fill="url(#energyAreaGrad)" />
+        {/* 曲线下青紫渐变光幕 */}
+        <path d={areaPath} fill="url(#pesAreaGrad)" mask="url(#pesAreaMask)" />
+
+        {/* 底层柔光晕染曲线 */}
         <path
           d={linePath}
           fill="none"
-          stroke="url(#energyStrokeGrad)"
-          strokeWidth="2.6"
+          stroke="url(#pesStrokeGrad)"
+          strokeWidth="5.5"
+          strokeOpacity="0.42"
+          strokeLinecap="round"
+          filter="url(#pesCurveGlow)"
+        />
+
+        {/* 顶层锐利渐变主曲线 */}
+        <path
+          d={linePath}
+          fill="none"
+          stroke="url(#pesStrokeGrad)"
+          strokeWidth="2.5"
           strokeLinecap="round"
         />
 
@@ -211,10 +245,10 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
             <circle
               cx={m.x}
               cy={m.y}
-              r={3.5}
-              fill="#0f172a"
+              r={3}
+              fill="#090d16"
               stroke={m.badgeColor}
-              strokeWidth="2"
+              strokeWidth="1.75"
             />
             {m.tag && (
               <text
@@ -225,9 +259,9 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
                     ? m.x - 10
                     : m.x
                 }
-                y={m.tag === '中间体' ? m.y + 14 : m.y - 9}
+                y={m.tag === '中间体' ? m.y + 13 : m.y - 8}
                 fill={m.badgeColor}
-                fontSize="9.5"
+                fontSize="9"
                 fontWeight="600"
                 textAnchor="middle"
               >
@@ -237,24 +271,32 @@ export const EnergyDiagram: React.FC<EnergyDiagramProps> = ({
           </g>
         ))}
 
-        {/* 实时同步十字虚线与发光能量指示点 */}
+        {/* 实时同步垂直引导细线 */}
         <line
           x1={curX}
           y1={curY}
           x2={curX}
           y2={HEIGHT - PAD_BOTTOM}
-          stroke="#38bdf8"
-          strokeDasharray="2 2"
-          strokeOpacity="0.65"
+          stroke="rgba(232,121,249,0.55)"
+          strokeDasharray="2 2.5"
+          strokeWidth="1"
+        />
+
+        {/* 发光流光指示圆珠 */}
+        <circle
+          cx={curX}
+          cy={curY}
+          r={6.5}
+          fill="rgba(217,70,239,0.35)"
+          filter="url(#pesDotGlow)"
         />
         <circle
           cx={curX}
           cy={curY}
-          r={6}
-          fill="#38bdf8"
-          stroke="#f8fafc"
-          strokeWidth="2"
-          filter="url(#glowDot)"
+          r={4.2}
+          fill="#ffffff"
+          stroke="#e879f9"
+          strokeWidth="1.6"
         />
       </svg>
     </div>

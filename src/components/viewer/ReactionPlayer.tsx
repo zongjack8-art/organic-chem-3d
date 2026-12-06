@@ -176,14 +176,14 @@ export const ReactionPlayer = forwardRef<ReactionPlayerHandle, ReactionPlayerPro
     <div className="w-full h-full relative z-0 isolate touch-none">
       <Canvas
         className="touch-none"
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: 'none', background: 'transparent' }}
         shadows
         camera={{ position: [0, targetY + 1.6, defaultDist], fov: 42, near: 0.1, far: 100 }}
         gl={{ alpha: true, antialias: true }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+        }}
       >
-        <color attach="background" args={['#060a13']} />
-        <fog attach="fog" args={['#060a13', 16, 34]} />
-
         <SceneExportBridge exportFnRef={exportFnRef} gridGroupRef={gridGroupRef} />
 
         {/* 实验室专业多光源配置 */}
@@ -206,13 +206,13 @@ export const ReactionPlayer = forwardRef<ReactionPlayerHandle, ReactionPlayerPro
             position={[0, -2.55, 0]}
             args={[18, 18]}
             cellSize={0.6}
-            cellThickness={0.5}
-            cellColor="#152238"
+            cellThickness={0.45}
+            cellColor="#10192b"
             sectionSize={3}
-            sectionThickness={1}
-            sectionColor="#1e3a5f"
-            fadeDistance={16}
-            fadeStrength={1.2}
+            sectionThickness={0.85}
+            sectionColor="#182945"
+            fadeDistance={14}
+            fadeStrength={1.5}
           />
         </group>
 
