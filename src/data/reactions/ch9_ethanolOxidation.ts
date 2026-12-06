@@ -169,7 +169,7 @@ export const ch9EthanolOxidation: ReactionData = {
         { from: 'C1', to: 'O1', order: 1, style: 'solid', opacity: 1 },
         { from: 'O1', to: 'H_oh', order: 1, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'H_a1', order: 1, style: 'solid', opacity: 1 },
-        { from: 'O_cat', to: 'Cu1', order: 2, style: 'dashed', opacity: 0.85 },
+        { from: 'O_cat', to: 'Cu1', order: 1.5, style: 'solid', opacity: 0.9 },
         { from: 'O_cat', to: 'H_oh', order: 1, style: 'dashed', opacity: 0.22 },
       ],
       arrows: [
@@ -215,7 +215,7 @@ export const ch9EthanolOxidation: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.85 },
+        { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'O1', to: 'H_oh', order: 1, style: 'dashed', opacity: 0.45 },
         { from: 'C1', to: 'H_a1', order: 1, style: 'dashed', opacity: 0.42 },
         { from: 'O_cat', to: 'H_oh', order: 1, style: 'dashed', opacity: 0.68 },

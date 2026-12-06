@@ -24,11 +24,11 @@ function methylH(mPos: Vec3, parentPos: Vec3, prefix: string): Record<string, Ve
   uz /= len;
 
   let e1x = 0;
-  let e1y = 1;
-  let e1z = 0;
-  if (Math.abs(uy) > 0.9) {
+  let e1y = 0;
+  let e1z = 1;
+  if (Math.abs(uz) > 0.92) {
     e1x = 1;
-    e1y = 0;
+    e1z = 0;
   }
   const dot = e1x * ux + e1y * uy + e1z * uz;
   e1x -= dot * ux;
@@ -166,7 +166,7 @@ export const ch15AcylSubstitution: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.8 },
+        { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'Cl1', order: 1, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'O_me', order: 1, style: 'dashed', opacity: 0.65 },
       ],
@@ -255,7 +255,7 @@ export const ch15AcylSubstitution: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.86 },
+        { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'O_me', order: 1, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'Cl1', order: 1, style: 'dashed', opacity: 0.42 },
       ],

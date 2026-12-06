@@ -274,8 +274,8 @@ export const ch4CarbocationRearrangement: ReactionData = {
         C1: [-1.54, -0.54, -1.21],
         H2: [-1.315, 0.38, 0.86],
         ...(() => {
-          const m = staggeredMethylH([-1.54, -0.54, -1.21], [-0.77, 0, 0], [1, 0, 0], 'Tmp');
-          return { H1a: m.Tmpa, H1b: m.Tmpb, H_cl: m.Tmpc };
+          const m = staggeredMethylH([-1.54, -0.54, -1.21], [-0.77, 0, 0], [-1, 0, 0.45], 'Tmp');
+          return { H1a: m.Tmpa, H_cl: m.Tmpb, H1b: m.Tmpc };
         })(),
 
         C_Me: [1.15, 1.42, 0.38],
@@ -317,13 +317,13 @@ export const ch4CarbocationRearrangement: ReactionData = {
         C1: [-1.42, -0.32, -1.35],
         H2: [-1.22, -0.38, 0.85],
         ...(() => {
-          const m = staggeredMethylH([-1.42, -0.32, -1.35], [-0.75, 0, 0], [1, 0, 0], 'Tmp');
-          return { H1a: m.Tmpa, H1b: m.Tmpb, H_cl: m.Tmpc };
+          const m = staggeredMethylH([-1.42, -0.32, -1.35], [-0.75, 0, 0], [-1, 0, 0.45], 'Tmp');
+          return { H1a: m.Tmpa, H_cl: m.Tmpb, H1b: m.Tmpc };
         })(),
 
-        // 桥接在 C2-C3 正上方
+        // 桥接在 C2-C3 正上方（保持与前后帧一致的 refDir=[1,0,0]，杜绝甲基自旋翻转）
         C_Me: [0.0, 1.52, 0.45],
-        ...staggeredMethylH([0.0, 1.52, 0.45], [0, 0, 0], [0, 1, 1], 'Hm'),
+        ...staggeredMethylH([0.0, 1.52, 0.45], [0, 0, 0], [1, 0, 0], 'Hm'),
         C4: [1.42, 0.25, 1.32],
         ...staggeredMethylH([1.42, 0.25, 1.32], [0.75, 0, 0], [-1, 0, 0], 'H4'),
         C5: [1.42, -1.18, -0.42],
@@ -364,8 +364,8 @@ export const ch4CarbocationRearrangement: ReactionData = {
         C1: P_C1,
         H2: P_H2,
         ...(() => {
-          const m = staggeredMethylH(P_C1, PROD_C2, [1, 0, 0], 'Tmp');
-          return { H1a: m.Tmpa, H1b: m.Tmpb, H_cl: m.Tmpc };
+          const m = staggeredMethylH(P_C1, PROD_C2, [-1, 0, 0.45], 'Tmp');
+          return { H1a: m.Tmpa, H_cl: m.Tmpb, H1b: m.Tmpc };
         })(),
         C_Me: P_CME,
         ...staggeredMethylH(P_CME, PROD_C2, [1, 0, 0], 'Hm'),
@@ -410,8 +410,8 @@ export const ch4CarbocationRearrangement: ReactionData = {
         C1: P_C1,
         H2: P_H2,
         ...(() => {
-          const m = staggeredMethylH(P_C1, PROD_C2, [1, 0, 0], 'Tmp');
-          return { H1a: m.Tmpa, H1b: m.Tmpb, H_cl: m.Tmpc };
+          const m = staggeredMethylH(P_C1, PROD_C2, [-1, 0, 0.45], 'Tmp');
+          return { H1a: m.Tmpa, H_cl: m.Tmpb, H1b: m.Tmpc };
         })(),
         C_Me: P_CME,
         ...staggeredMethylH(P_CME, PROD_C2, [1, 0, 0], 'Hm'),
@@ -454,8 +454,8 @@ export const ch4CarbocationRearrangement: ReactionData = {
         C1: P_C1,
         H2: P_H2,
         ...(() => {
-          const m = staggeredMethylH(P_C1, PROD_C2, [1, 0, 0], 'Tmp');
-          return { H1a: m.Tmpa, H1b: m.Tmpb, H_cl: m.Tmpc };
+          const m = staggeredMethylH(P_C1, PROD_C2, [-1, 0, 0.45], 'Tmp');
+          return { H1a: m.Tmpa, H_cl: m.Tmpb, H1b: m.Tmpc };
         })(),
         C_Me: P_CME,
         ...staggeredMethylH(P_CME, PROD_C2, [1, 0, 0], 'Hm'),

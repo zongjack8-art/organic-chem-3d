@@ -255,9 +255,9 @@ export const ch16MichaelAddition: ReactionData = {
       bonds: [
         ...STATIC_BONDS,
         { from: 'C_mal', to: 'C_b', order: 1, style: 'dashed', opacity: 0.65 },
-        { from: 'C_b', to: 'C_a', order: 2, style: 'dashed', opacity: 0.78 },
-        { from: 'C_a', to: 'C_co', order: 2, style: 'dashed', opacity: 0.78 },
-        { from: 'C_co', to: 'O_co', order: 2, style: 'dashed', opacity: 0.8 },
+        { from: 'C_b', to: 'C_a', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C_a', to: 'C_co', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C_co', to: 'O_co', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'O_w', to: 'H_wa', order: 1, style: 'solid', opacity: 1 },
       ],
       arrows: [
@@ -299,9 +299,9 @@ export const ch16MichaelAddition: ReactionData = {
         H_mal: [-1.22, 1.54, 1.39],
         ...malonateWings([-1.18, 1.22, 0.35], 1),
 
-        O_w: [0.36, -2.42, -0.52],
-        H_wa: [0.24, -1.62, -0.18],
-        H_wb: [1.22, -2.76, -0.22],
+        O_w: [0.38, -2.52, -0.54],
+        H_wa: [0.24, -1.64, -0.18],
+        H_wb: [1.24, -2.86, -0.24],
       },
       bonds: [
         ...STATIC_BONDS,
@@ -365,8 +365,8 @@ export const ch16MichaelAddition: ReactionData = {
         ...STATIC_BONDS,
         { from: 'C_mal', to: 'C_b', order: 1, style: 'solid', opacity: 1 },
         { from: 'C_b', to: 'C_a', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C_a', to: 'C_co', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C_co', to: 'O_co', order: 2, style: 'dashed', opacity: 0.86 },
+        { from: 'C_a', to: 'C_co', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C_co', to: 'O_co', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C_a', to: 'H_wa', order: 1, style: 'dashed', opacity: 0.68 },
         { from: 'O_w', to: 'H_wa', order: 1, style: 'dashed', opacity: 0.42 },
       ],

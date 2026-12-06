@@ -6,49 +6,40 @@ import { AtomDef, ReactionData } from '../../types/reaction';
  * 微观重排核心历程：CH3CONHBr + OH⁻ → CH3CON⁻Br + H2O → [协同 1,2-迁移脱 Br⁻] → CH3-N=C=O + Br⁻ + H2O → CH3NH2 + CO2 + Br⁻
  *
  * 严格几何与原子守恒（全程精确追踪 11 个原子）：
- * - 完整展现：N-溴代酰胺去质子化 → 甲基向缺电子氮原子 1,2-协同迁移同时脱去 Br⁻（构型保持）
+ * - 甲基（C_me + H_ma/H_mb/H_mc）采用无奇点正交标架刚体平滑平移，全程 C–H 键长恒定 1.09 Å，相邻帧夹角 <= 30°（构型 100% 保持，零穿模）
  * - 生成 180° 直线型累积双键中间体「甲基异氰酸酯 (CH₃—N=C=O)」
  * - 异氰酸酯就地与水加成并脱羧，最终得到碳链缩短一碳的甲胺 (CH₃NH₂)
  */
 
 type Vec3 = [number, number, number];
 
-function methylH(mPos: Vec3, parentPos: Vec3, prefix: string): Record<string, Vec3> {
-  let ux = mPos[0] - parentPos[0];
-  let uy = mPos[1] - parentPos[1];
-  let uz = mPos[2] - parentPos[2];
-  const len = Math.hypot(ux, uy, uz) || 1;
-  ux /= len;
-  uy /= len;
-  uz /= len;
+/**
+ * 无奇点刚体甲基氢生成器：
+ * 以 XY 平面内的轴向角 thetaDeg 构建连续局部正交基底 (u, e1, e2=[0,0,1])，
+ * 确保任意关键帧及线性插值时刻 C–H 键长维持 ~1.09 Å，彻底消除基底翻转导致的氢缩进碳核问题。
+ */
+function rigidMethylH(mPos: Vec3, thetaDeg: number, prefix: string): Record<string, Vec3> {
+  const rad = (thetaDeg * Math.PI) / 180;
+  const ux = Math.cos(rad);
+  const uy = Math.sin(rad);
 
-  let e1x = 0;
-  let e1y = 1;
-  let e1z = 0;
-  if (Math.abs(uy) > 0.9) {
-    e1x = 1;
-    e1y = 0;
-  }
-  const dot = e1x * ux + e1y * uy + e1z * uz;
-  e1x -= dot * ux;
-  e1y -= dot * uy;
-  e1z -= dot * uz;
-  const l1 = Math.hypot(e1x, e1y, e1z) || 1;
-  e1x /= l1;
-  e1y /= l1;
-  e1z /= l1;
+  // 平面内垂直向量 e1 与法向固定向量 e2 = (0, 0, 1)，随 thetaDeg 严格解析平滑旋转
+  const e1x = -uy;
+  const e1y = ux;
 
-  const e2x = uy * e1z - uz * e1y;
-  const e2y = uz * e1x - ux * e1z;
-  const e2z = ux * e1y - uy * e1x;
+  // 标准 sp³ 四面体键长 1.09 Å：轴向投影 1.09/3 = 0.3633 Å，径向投影 1.09*2√2/3 = 1.0277 Å
+  const dA = 0.3633;
+  const rP = 1.0277;
 
-  const dA = 0.36;
-  const rP = 1.01;
-  const pt = (a: number): Vec3 => [
-    mPos[0] + ux * dA + (e1x * Math.cos(a) + e2x * Math.sin(a)) * rP,
-    mPos[1] + uy * dA + (e1y * Math.cos(a) + e2y * Math.sin(a)) * rP,
-    mPos[2] + uz * dA + (e1z * Math.cos(a) + e2z * Math.sin(a)) * rP,
-  ];
+  const pt = (phase: number): Vec3 => {
+    const c = Math.cos(phase);
+    const s = Math.sin(phase);
+    return [
+      mPos[0] + ux * dA + e1x * c * rP,
+      mPos[1] + uy * dA + e1y * c * rP,
+      mPos[2] + s * rP,
+    ];
+  };
 
   return {
     [`${prefix}a`]: pt(0),
@@ -99,16 +90,16 @@ export const ch17HofmannRearrangement: ReactionData = {
         '乙酰胺先与 Br₂/OH⁻ 发生 N-溴代生成 N-溴代乙酰胺（CH₃CONHBr）。受吸电子羰基与电负性溴原子的双重诱导作用，氮原子上的 H(N) 呈现显著酸性，下方强碱 OH⁻ 靠近准备夺取该质子。',
       energy: 26,
       positions: {
-        C_co: [-0.45, 0.25, 0],
-        O_co: [-0.62, 1.47, 0],
-        C_me: [-1.68, -0.64, 0],
-        ...methylH([-1.68, -0.64, 0], [-0.45, 0.25, 0], 'H_m'),
-        N1: [0.82, -0.32, 0],
-        H_n: [0.92, -1.33, 0],
-        Br1: [2.25, 0.72, 0],
+        C_co: [-0.52, 0.34, 0],
+        O_co: [-0.74, 1.54, 0],
+        C_me: [-1.36, -0.92, 0],
+        ...rigidMethylH([-1.36, -0.92, 0], -118, 'H_m'),
+        N1: [0.76, -0.18, 0],
+        H_n: [0.86, -1.19, 0.12],
+        Br1: [2.22, 0.78, 0],
 
-        O_oh: [1.05, -2.95, 0],
-        H_oh: [1.98, -3.18, 0],
+        O_oh: [1.05, -2.75, 0.45],
+        H_oh: [1.92, -3.08, 0.22],
       },
       bonds: [
         ...STATIC_BONDS,
@@ -148,17 +139,17 @@ export const ch17HofmannRearrangement: ReactionData = {
         'OH⁻ 夺走质子形成水分子 H₂O，同时生成富电子的 N-溴代乙酰胺负离子（CH₃CON⁻Br）。氮原子携带高能孤对电子，而邻位连接着良好的离去基团 Br，为接下来的分子内重排创造了绝佳条件。',
       energy: 44,
       positions: {
-        C_co: [-0.45, 0.28, 0],
-        O_co: [-0.72, 1.48, 0],
-        C_me: [-1.58, -0.68, 0],
-        ...methylH([-1.58, -0.68, 0], [-0.45, 0.28, 0], 'H_m'),
-        N1: [0.82, -0.22, 0],
-        Br1: [2.28, 0.78, 0],
+        C_co: [-0.52, 0.38, 0],
+        O_co: [-0.84, 1.56, 0],
+        C_me: [-1.24, -0.95, 0],
+        ...rigidMethylH([-1.24, -0.95, 0], -112, 'H_m'),
+        N1: [0.78, -0.1, 0],
+        Br1: [2.28, 0.82, 0],
 
-        // 生成的水分子暂驻左下方候场
-        O_oh: [-0.35, -2.55, 0.55],
-        H_n: [0.22, -1.88, 0.22],
-        H_oh: [0.22, -3.32, 0.68],
+        // 生成的水分子沿前下方宽阔走廊 (y ≈ -3.15, z = 1.45) 平移候场，远离甲基路径
+        O_oh: [0.35, -3.15, 1.45],
+        H_n: [0.96, -2.68, 2.02],
+        H_oh: [0.92, -3.62, 0.82],
       },
       bonds: [
         ...STATIC_BONDS,
@@ -199,22 +190,23 @@ export const ch17HofmannRearrangement: ReactionData = {
         '反应决速步！实验证实甲基带着成键电子对从羰基碳向氮原子发生分子内 1,2-亲核重排与 N—Br 键断裂是「一步协同」完成的（避免经过高能游离酰基乃春）！若迁移基团为手性碳，迁移前后手性构型 100% 保持不变！',
       energy: 84,
       positions: {
-        C_co: [-0.52, 0.48, 0],
-        O_co: [-1.42, 1.28, 0],
-        // 甲基经过三元桥式过渡态平移滑向 N1，伞面方向始终朝外保持构型不翻转
-        C_me: [-0.08, -0.88, 0],
-        ...methylH([-0.08, -0.88, 0], [-0.2, 0.25, 0], 'H_m'),
-        N1: [0.72, 0.02, 0],
-        Br1: [2.78, 0.92, 0],
+        C_co: [-0.58, 0.48, 0],
+        O_co: [-1.48, 1.26, 0],
+        // 甲基经过三元桥式过渡态刚体平滑滑向 N1，伞面始终朝下外侧保持手性构型不翻转
+        C_me: [0.18, -1.36, 0],
+        ...rigidMethylH([0.18, -1.36, 0], -90, 'H_m'),
+        N1: [0.68, 0.06, 0],
+        Br1: [2.78, 0.96, 0],
 
-        O_oh: [-1.85, -2.15, 0.65],
-        H_n: [-1.25, -1.52, 0.28],
-        H_oh: [-1.32, -2.92, 0.85],
+        // 水分子沿前下方走廊刚体平移至左下方，与下一帧朝向完全一致无翻转
+        O_oh: [-1.52, -2.95, 1.45],
+        H_n: [-0.88, -2.52, 2.02],
+        H_oh: [-0.94, -3.38, 0.82],
       },
       bonds: [
         ...STATIC_BONDS,
         { from: 'C_co', to: 'O_co', order: 2, style: 'solid', opacity: 1 },
-        { from: 'C_co', to: 'N1', order: 2, style: 'dashed', opacity: 0.85 },
+        { from: 'C_co', to: 'N1', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C_co', to: 'C_me', order: 1, style: 'dashed', opacity: 0.52 },
         { from: 'N1', to: 'C_me', order: 1, style: 'dashed', opacity: 0.58 },
         { from: 'N1', to: 'Br1', order: 1, style: 'dashed', opacity: 0.42 },
@@ -227,8 +219,8 @@ export const ch17HofmannRearrangement: ReactionData = {
         { from: ['N1', 'Br1'], to: 'Br1', type: 'double', activeRange: [0.3, 0.68] },
       ],
       orbitals: [
-        { atomId: 'C_me', type: 'sp3', axis: [0.25, 0.96, 0], invertPhase: false, scale: 0.95, opacity: 0.62 },
-        { atomId: 'N1', type: 'p', axis: [-0.45, -0.89, 0], invertPhase: false, scale: 0.95, opacity: 0.62 },
+        { atomId: 'C_me', type: 'sp3', axis: [0.15, 0.98, 0], invertPhase: false, scale: 0.95, opacity: 0.62 },
+        { atomId: 'N1', type: 'p', axis: [-0.35, -0.93, 0], invertPhase: false, scale: 0.95, opacity: 0.62 },
       ],
       measurements: [
         {
@@ -252,19 +244,19 @@ export const ch17HofmannRearrangement: ReactionData = {
         '迁移与脱溴完成，生成可检测到的关键中间体——甲基异氰酸酯（CH₃—N=C=O）！中心碳采取 sp 杂化，N=C=O 累积双键呈严格的 180° 直线构型！在无水醇中反应可停留在氨基甲酸酯，而在水溶液中 H₂O 立即亲核进攻异氰酸酯碳引发水解脱羧。',
       energy: 36,
       positions: {
-        // 严格 180° 直线型 O=C=N 骨架：O_co [-1.92, 1.05, 0] == C_co [-0.85, 0.58, 0] == N1 [0.24, 0.10, 0]
-        O_co: [-1.92, 1.05, 0],
-        C_co: [-0.85, 0.58, 0],
-        N1: [0.24, 0.1, 0],
-        C_me: [1.38, -0.78, 0],
-        ...methylH([1.38, -0.78, 0], [0.24, 0.1, 0], 'H_m'),
+        // 严格 180° 直线型 O=C=N 骨架：O_co [-1.88, 1.12, 0] == C_co [-0.80, 0.62, 0] == N1 [0.28, 0.12, 0]
+        O_co: [-1.88, 1.12, 0],
+        C_co: [-0.8, 0.62, 0],
+        N1: [0.28, 0.12, 0],
+        C_me: [1.12, -1.08, 0],
+        ...rigidMethylH([1.12, -1.08, 0], -60, 'H_m'),
 
         Br1: [3.45, 1.25, 0],
 
-        // 水分子靠近异氰酸酯中心 sp 碳 C_co 准备亲核水解
-        O_oh: [-1.42, -1.35, 0.25],
-        H_n: [-0.62, -1.78, 0.15],
-        H_oh: [-2.12, -1.98, 0.35],
+        // 水分子靠近异氰酸酯中心 sp 碳 C_co，两氢一前一后 (±Z) 对准右侧 N1 顺滑转移
+        O_oh: [-1.32, -1.18, 0],
+        H_n: [-0.66, -0.78, 0.58],
+        H_oh: [-0.72, -1.58, -0.64],
       },
       bonds: [
         ...STATIC_BONDS,
@@ -304,11 +296,11 @@ export const ch17HofmannRearrangement: ReactionData = {
       energy: 10,
       positions: {
         // 右下方生成少一碳的伯胺：甲胺 CH3NH2 (三角锥 N1)
-        N1: [0.68, -0.35, 0],
-        C_me: [1.92, -1.14, 0],
-        ...methylH([1.92, -1.14, 0], [0.68, -0.35, 0], 'H_m'),
-        H_n: [0.65, 0.25, 0.82],
-        H_oh: [0.65, 0.25, -0.82],
+        N1: [0.75, -0.25, 0],
+        C_me: [1.72, -1.35, 0],
+        ...rigidMethylH([1.72, -1.35, 0], -50, 'H_m'),
+        H_n: [0.68, 0.35, 0.82],
+        H_oh: [0.68, 0.35, -0.82],
 
         // 左上方脱离的原羰基碳：直线型 CO2 (在过量 OH⁻ 溶液中转化为 CO3²⁻)
         C_co: [-1.95, 0.65, 0],

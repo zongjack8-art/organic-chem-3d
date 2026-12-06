@@ -47,7 +47,7 @@ export interface Keyframe {
   bonds: Array<{
     from: string;
     to: string;
-    order: 1 | 2 | 3;
+    order: 1 | 1.5 | 2 | 2.5 | 3;
     style: 'solid' | 'dashed';
     opacity: number;
   }>;

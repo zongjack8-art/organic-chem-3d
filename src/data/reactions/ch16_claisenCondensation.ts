@@ -24,11 +24,11 @@ function methylH(mPos: Vec3, parentPos: Vec3, prefix: string): Record<string, Ve
   uz /= len;
 
   let e1x = 0;
-  let e1y = 1;
-  let e1z = 0;
-  if (Math.abs(uy) > 0.9) {
+  let e1y = 0;
+  let e1z = 1;
+  if (Math.abs(uz) > 0.92) {
     e1x = 1;
-    e1y = 0;
+    e1z = 0;
   }
   const dot = e1x * ux + e1y * uy + e1z * uz;
   e1x -= dot * ux;
@@ -133,15 +133,15 @@ export const ch16ClaisenCondensation: ReactionData = {
         C_lv: [0.05, -2.42, 0.58],
         ...methylH([0.05, -2.42, 0.58], [-0.02, -1.02, 0.38], 'H_l'),
 
-        // 右上方亲核酯烯醇负离子 [CH2=C(O⁻)OCH3]
-        C_nuc: [0.85, 1.05, 0.25],
-        H_n1: [0.68, 1.48, 1.22],
-        H_n2: [0.55, 1.68, -0.58],
-        C_e1: [2.02, 0.35, 0.05],
-        O_e1: [2.25, -0.82, 0.38],
-        O_m1: [3.02, 1.08, -0.55],
-        C_m1: [4.28, 0.45, -0.78],
-        ...methylH([4.28, 0.45, -0.78], [3.02, 1.08, -0.55], 'H_1'),
+        // 右上方亲核酯烯醇负离子 [CH2=C(O⁻)OCH3]（O_e1 统一朝上 +Y，H_n1 朝前下 +Z，全程无翻转）
+        C_nuc: [0.85, 0.85, 0.15],
+        H_n1: [0.72, 0.35, 1.1],
+        H_n2: [0.58, 1.82, -0.25],
+        C_e1: [2.05, 0.55, -0.35],
+        O_e1: [2.22, 1.62, -0.98],
+        O_m1: [3.08, -0.28, -0.15],
+        C_m1: [4.35, 0.18, -0.62],
+        ...methylH([4.35, 0.18, -0.62], [3.08, -0.28, -0.15], 'H_1'),
       },
       bonds: [
         ...STATIC_BONDS,
@@ -186,14 +186,14 @@ export const ch16ClaisenCondensation: ReactionData = {
         C_lv: [-1.38, -1.18, 2.18],
         ...methylH([-1.38, -1.18, 2.18], [-0.52, -0.35, 1.38], 'H_l'),
 
-        C_nuc: [0.38, 0.35, -0.58],
-        H_n1: [0.32, 0.18, -1.66],
-        H_n2: [0.46, 1.43, -0.42],
-        C_e1: [1.62, -0.28, -0.02],
-        O_e1: [1.72, -1.46, 0.22],
-        O_m1: [2.66, 0.56, 0.18],
-        C_m1: [3.94, 0.02, 0.58],
-        ...methylH([3.94, 0.02, 0.58], [2.66, 0.56, 0.18], 'H_1'),
+        C_nuc: [0.38, -0.15, -0.28],
+        H_n1: [0.38, -0.88, 0.54],
+        H_n2: [0.44, 0.42, -1.2],
+        C_e1: [1.58, 0.38, -0.22],
+        O_e1: [1.65, 1.58, -0.35],
+        O_m1: [2.68, -0.38, -0.05],
+        C_m1: [3.96, 0.24, 0.05],
+        ...methylH([3.96, 0.24, 0.05], [2.68, -0.38, -0.05], 'H_1'),
       },
       bonds: [
         ...STATIC_BONDS,
@@ -240,7 +240,7 @@ export const ch16ClaisenCondensation: ReactionData = {
 
         C_nuc: [0.32, -0.5, -0.25],
         H_n1: [0.35, -1.18, 0.62],
-        H_n2: [0.42, -1.12, -1.15],
+        H_n2: [0.42, -0.88, -1.26],
         C_e1: [1.52, 0.4, -0.18],
         O_e1: [1.52, 1.61, -0.18],
         O_m1: [2.66, -0.32, -0.12],
@@ -304,8 +304,8 @@ export const ch16ClaisenCondensation: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C_el', to: 'O_el', order: 2, style: 'dashed', opacity: 0.82 },
-        { from: 'C_el', to: 'C_nuc', order: 2, style: 'dashed', opacity: 0.8 },
+        { from: 'C_el', to: 'O_el', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C_el', to: 'C_nuc', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C_nuc', to: 'H_n1', order: 1, style: 'dashed', opacity: 0.42 },
         { from: 'O_lv', to: 'H_n1', order: 1, style: 'dashed', opacity: 0.7 },
         { from: 'C_nuc', to: 'C_e1', order: 1, style: 'solid', opacity: 1 },

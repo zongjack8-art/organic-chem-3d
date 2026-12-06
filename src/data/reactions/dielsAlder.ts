@@ -112,23 +112,23 @@ export const dielsAlderReaction: ReactionData = {
         C5: [1.26, -0.62, -0.52],
         C6: [0.62, -0.62, 0.72],
 
-        H1i: [0.32, 1.15, 1.48],
+        H1i: [-0.08, 1.24, 1.82],
         H1o: [-1.05, 0.25, 2.12],
         H2: [-2.42, 0.68, 0.04],
         H3: [-1.25, 0.68, -2.08],
-        H4i: [1.18, 1.15, -0.38],
+        H4i: [1.08, 1.32, -0.58],
         H4o: [1.15, 0.25, -1.98],
 
         H5a: [0.85, -1.48, -1.05],
         H5b: [2.34, -0.65, -0.58],
-        H6a: [-0.15, -1.48, 0.95],
-        H6b: [1.28, -0.65, 1.58],
+        H6a: [0.18, -1.48, 1.15],
+        H6b: [1.46, -0.35, 1.38],
       },
       bonds: [
-        { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C2', to: 'C3', order: 2, style: 'dashed', opacity: 0.85 },
-        { from: 'C3', to: 'C4', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C5', to: 'C6', order: 1, style: 'solid', opacity: 1 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C2', to: 'C3', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C3', to: 'C4', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C5', to: 'C6', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C4', to: 'C5', order: 1, style: 'dashed', opacity: 0.68 },
         { from: 'C6', to: 'C1', order: 1, style: 'dashed', opacity: 0.68 },
 
@@ -182,8 +182,8 @@ export const dielsAlderReaction: ReactionData = {
 
         H5a: [1.28, -1.35, -0.02],
         H5b: [2.42, -0.08, -0.45],
-        H6a: [1.22, 1.28, 1.28],
-        H6b: [1.68, -0.28, 1.86],
+        H6a: [0.95, -0.78, 1.56],
+        H6b: [1.88, 0.62, 1.68],
       },
       bonds: [
         { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },

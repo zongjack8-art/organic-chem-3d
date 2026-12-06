@@ -283,7 +283,7 @@ export const ch17HofmannElimination: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C1', to: 'C2', order: 2, style: 'dashed', opacity: 0.82 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'H_beta', order: 1, style: 'dashed', opacity: 0.45 },
         { from: 'O_oh', to: 'H_beta', order: 1, style: 'dashed', opacity: 0.68 },
         { from: 'C2', to: 'N1', order: 1, style: 'dashed', opacity: 0.45 },

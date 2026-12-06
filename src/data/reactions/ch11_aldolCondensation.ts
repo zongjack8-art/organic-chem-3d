@@ -22,15 +22,21 @@ function methylTriad(mPos: Vec3, parentPos: Vec3): [Vec3, Vec3, Vec3] {
   uy /= len;
   uz /= len;
 
-  const e1x = 0;
-  const e1y = 0;
-  const e1z = 1;
-  const e2x = uy * e1z;
-  const e2y = -ux * e1z;
-  const e2z = 0;
+  // 正交化并归一化基底 (u, e1, e2)，保证任意三维朝向下 C-H 键长恒为 1.09 Å
+  let e1x = 0 - uz * ux;
+  let e1y = 0 - uz * uy;
+  let e1z = 1 - uz * uz;
+  const l1 = Math.hypot(e1x, e1y, e1z) || 1;
+  e1x /= l1;
+  e1y /= l1;
+  e1z /= l1;
 
-  const dA = 0.36;
-  const rP = 1.0;
+  const e2x = uy * e1z - uz * e1y;
+  const e2y = uz * e1x - ux * e1z;
+  const e2z = ux * e1y - uy * e1x;
+
+  const dA = 0.363;
+  const rP = 1.028;
   const pt = (a: number): Vec3 => [
     mPos[0] + ux * dA + (e1x * Math.cos(a) + e2x * Math.sin(a)) * rP,
     mPos[1] + uy * dA + (e1y * Math.cos(a) + e2y * Math.sin(a)) * rP,
@@ -161,8 +167,8 @@ export const ch11AldolCondensation: ReactionData = {
       },
       bonds: [
         ...INVARIANT_BONDS,
-        { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.85 },
-        { from: 'C1', to: 'C2', order: 2, style: 'dashed', opacity: 0.72 },
+        { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C2', to: 'H_a1', order: 1, style: 'dashed', opacity: 0.48 },
         { from: 'O_oh', to: 'H_a1', order: 1, style: 'dashed', opacity: 0.68 },
         { from: 'C2', to: 'H_a2', order: 1, style: 'solid', opacity: 1 },
@@ -199,15 +205,15 @@ export const ch11AldolCondensation: ReactionData = {
         C4: [2.25, -1.02, 0.68],
         ...bMethylMap([2.25, -1.02, 0.68], [1.38, 0, 0]),
 
-        // 水分子 H_oh-O_oh-H_a1 移至右上方 O2 附近
-        O_oh: [1.15, 2.95, 0],
-        H_a1: [1.45, 2.08, 0],
-        H_oh: [0.22, 3.18, 0],
+        // 水分子 H_oh-O_oh-H_a1 移至前右上方 O2 附近 (z = +1.05 避开主链平面)
+        O_oh: [1.15, 2.85, 1.05],
+        H_a1: [1.45, 2.02, 0.65],
+        H_oh: [0.22, 3.08, 1.25],
       },
       bonds: [
         ...INVARIANT_BONDS,
-        { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.8 },
-        { from: 'C1', to: 'C2', order: 2, style: 'dashed', opacity: 0.8 },
+        { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'O_oh', to: 'H_a1', order: 1, style: 'solid', opacity: 1 },
         { from: 'C2', to: 'H_a2', order: 1, style: 'solid', opacity: 1 },
         { from: 'C3', to: 'O2', order: 2, style: 'solid', opacity: 1 },
@@ -246,16 +252,16 @@ export const ch11AldolCondensation: ReactionData = {
         C4: [1.72, -1.18, 0.58],
         ...bMethylMap([1.72, -1.18, 0.58], [0.95, 0, 0]),
 
-        O_oh: [1.45, 2.85, 0],
-        H_a1: [1.42, 1.95, 0],
-        H_oh: [0.55, 3.22, 0],
+        O_oh: [1.45, 2.65, 1.45],
+        H_a1: [1.42, 1.88, 0.85],
+        H_oh: [0.55, 2.98, 1.65],
       },
       bonds: [
         ...INVARIANT_BONDS,
         { from: 'C1', to: 'O1', order: 2, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
         { from: 'C2', to: 'C3', order: 1, style: 'dashed', opacity: 0.68 },
-        { from: 'C3', to: 'O2', order: 2, style: 'dashed', opacity: 0.72 },
+        { from: 'C3', to: 'O2', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'O_oh', to: 'H_a1', order: 1, style: 'solid', opacity: 1 },
         { from: 'C2', to: 'H_a2', order: 1, style: 'solid', opacity: 1 },
       ],
@@ -293,9 +299,9 @@ export const ch11AldolCondensation: ReactionData = {
         C4: [1.45, -1.18, 0.68],
         ...bMethylMap([1.45, -1.18, 0.68], [0.77, 0, 0]),
 
-        // 再生的催化 OH⁻ 移至下方对准 H_a2
-        O_oh: [-1.35, -2.55, 0],
-        H_oh: [-2.28, -2.75, 0],
+        // 再生的催化 OH⁻ 经前侧外围 (z = +1.35) 安全绕至下方对准 H_a2，零碰撞
+        O_oh: [-1.35, -2.45, 1.35],
+        H_oh: [-2.28, -2.65, 1.45],
       },
       bonds: [
         ...INVARIANT_BONDS,
@@ -338,14 +344,14 @@ export const ch11AldolCondensation: ReactionData = {
         C4: [1.52, -1.18, 0.35],
         ...bMethylMap([1.52, -1.18, 0.35], [0.68, 0, 0]),
 
-        O_oh: [-1.45, -2.55, 0],
-        H_oh: [-2.38, -2.75, 0],
+        O_oh: [-1.45, -2.55, 0.45],
+        H_oh: [-2.38, -2.75, 0.45],
       },
       bonds: [
         ...INVARIANT_BONDS,
         { from: 'C1', to: 'O1', order: 2, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C2', to: 'C3', order: 2, style: 'dashed', opacity: 0.82 },
+        { from: 'C2', to: 'C3', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C3', to: 'O2', order: 1, style: 'dashed', opacity: 0.45 },
         { from: 'O2', to: 'H_a1', order: 1, style: 'solid', opacity: 1 },
         { from: 'C2', to: 'H_a2', order: 1, style: 'dashed', opacity: 0.45 },

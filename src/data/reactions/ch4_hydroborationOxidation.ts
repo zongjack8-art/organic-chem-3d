@@ -76,7 +76,7 @@ export const ch4HydroborationOxidation: ReactionData = {
         // HOO- 暂驻左上方远处等候第二步氧化
         O1: [-3.45, 2.85, 0],
         O2: [-4.65, 3.55, 0],
-        Ho2: [-5.35, 2.95, 0],
+        Ho2: [-5.42, 4.12, 0],
         Ho1: [-3.25, 3.82, 0.65],
       },
       bonds: [
@@ -126,7 +126,7 @@ export const ch4HydroborationOxidation: ReactionData = {
 
         O1: [-3.15, 2.55, 0],
         O2: [-4.35, 3.25, 0],
-        Ho2: [-5.05, 2.65, 0],
+        Ho2: [-5.12, 3.82, 0],
         Ho1: [-2.95, 3.65, 0.65],
       },
       bonds: [
@@ -177,7 +177,7 @@ export const ch4HydroborationOxidation: ReactionData = {
 
         O1: [-2.18, 1.48, 0],
         O2: [-3.28, 2.38, 0],
-        Ho2: [-4.05, 1.82, 0],
+        Ho2: [-4.05, 2.95, 0],
         Ho1: [-2.35, 3.35, 0.72],
       },
       bonds: [
@@ -228,7 +228,7 @@ export const ch4HydroborationOxidation: ReactionData = {
         Hb3: [0.35, 2.22, -0.95],
 
         O2: [-3.15, 2.15, 0],
-        Ho2: [-3.95, 1.62, 0],
+        Ho2: [-3.92, 2.68, 0],
         Ho1: [-2.05, 1.92, 0.35],
       },
       bonds: [

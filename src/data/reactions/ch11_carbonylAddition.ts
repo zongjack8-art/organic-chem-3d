@@ -167,7 +167,7 @@ export const ch11CarbonylAddition: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.78 },
+        { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'C_cn', order: 1, style: 'dashed', opacity: 0.65 },
         { from: 'H_acid', to: 'C_cn2', order: 1, style: 'solid', opacity: 1 },
       ],

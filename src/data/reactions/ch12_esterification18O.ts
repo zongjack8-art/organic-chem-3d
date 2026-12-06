@@ -239,7 +239,7 @@ export const ch12Esterification18O: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C_ac', to: 'O_carb', order: 2, style: 'dashed', opacity: 0.82 },
+        { from: 'C_ac', to: 'O_carb', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C_ac', to: 'O_oh', order: 1, style: 'solid', opacity: 1 },
         { from: 'O18', to: 'H_et', order: 1, style: 'solid', opacity: 1 },
         { from: 'C_ac', to: 'O18', order: 1, style: 'dashed', opacity: 0.65 },
@@ -332,9 +332,9 @@ export const ch12Esterification18O: ReactionData = {
 
         O18: [0.42, -0.22, 1.22],
         C_e1: [1.68, 0.32, 1.66],
-        ...methyleneH([1.68, 0.32, 1.66], [0.42, -0.22, 1.22], [2.75, 0.35, 0.58], 'H_e1'),
-        C_e2: [2.75, 0.35, 0.58],
-        ...methylH([2.75, 0.35, 0.58], [1.68, 0.32, 1.66], 'H_e2'),
+        ...methyleneH([1.68, 0.32, 1.66], [0.42, -0.22, 1.22], [2.78, -0.22, 0.92], 'H_e1'),
+        C_e2: [2.78, -0.22, 0.92],
+        ...methylH([2.78, -0.22, 0.92], [1.68, 0.32, 1.66], 'H_e2'),
 
         // 脱离结合中的普通水分子 (O_oh + H_oh + H_et)
         O_oh: [0.92, -1.42, -0.45],
@@ -343,7 +343,7 @@ export const ch12Esterification18O: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C_ac', to: 'O_carb', order: 2, style: 'dashed', opacity: 0.88 },
+        { from: 'C_ac', to: 'O_carb', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C_ac', to: 'O18', order: 1, style: 'solid', opacity: 1 },
         { from: 'C_ac', to: 'O_oh', order: 1, style: 'dashed', opacity: 0.42 },
         { from: 'O18', to: 'H_et', order: 1, style: 'dashed', opacity: 0.42 },
@@ -392,10 +392,10 @@ export const ch12Esterification18O: ReactionData = {
         C_e2: [2.88, -0.7, 0.15],
         ...methylH([2.88, -0.7, 0.15], [1.76, 0.32, 0.15], 'H_e2'),
 
-        // 下方独立分离的不含 ¹⁸O 的普通 H2O (104.5°, O-H = 0.96 Å)
-        O_oh: [0.55, -2.45, -0.25],
-        H_oh: [-0.15, -3.1, -0.32],
-        H_et: [1.38, -2.93, -0.18],
+        // 下方独立分离的不含 ¹⁸O 的普通 H2O (保持 H_et 在右上前侧，避免穿过 O_oh 氧核)
+        O_oh: [0.65, -2.45, -0.25],
+        H_oh: [0.22, -3.3, -0.35],
+        H_et: [1.18, -2.18, 0.51],
       },
       bonds: [
         ...STATIC_BONDS,

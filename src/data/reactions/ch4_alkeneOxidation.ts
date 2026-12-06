@@ -162,11 +162,11 @@ export const ch4AlkeneOxidation: ReactionData = {
             O4: [0, 2.95, -0.05],
           },
           bonds: [
-            { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
+            { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
             ...RING_SKELETON_BONDS,
             { from: 'C1', to: 'O1', order: 1, style: 'dashed', opacity: 0.65 },
             { from: 'C2', to: 'O2', order: 1, style: 'dashed', opacity: 0.65 },
-            { from: 'Mn1', to: 'O1', order: 1, style: 'solid', opacity: 1 },
+            { from: 'Mn1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
             { from: 'Mn1', to: 'O2', order: 1, style: 'solid', opacity: 1 },
             { from: 'Mn1', to: 'O3', order: 2, style: 'solid', opacity: 1 },
             { from: 'Mn1', to: 'O4', order: 2, style: 'solid', opacity: 1 },
@@ -382,13 +382,13 @@ export const ch4AlkeneOxidation: ReactionData = {
             Hm3: [0.14, 5.52, 0.26],
           },
           bonds: [
-            { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
+            { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
             ...RING_SKELETON_BONDS,
             { from: 'C1', to: 'O_epox', order: 1, style: 'dashed', opacity: 0.68 },
             { from: 'C2', to: 'O_epox', order: 1, style: 'dashed', opacity: 0.68 },
             { from: 'O_epox', to: 'O_inner', order: 1, style: 'dashed', opacity: 0.45 },
-            { from: 'O_inner', to: 'C_ac', order: 2, style: 'dashed', opacity: 0.85 },
-            { from: 'C_ac', to: 'O_carb', order: 1, style: 'solid', opacity: 1 },
+            { from: 'O_inner', to: 'C_ac', order: 1.5, style: 'solid', opacity: 1 },
+            { from: 'C_ac', to: 'O_carb', order: 1.5, style: 'solid', opacity: 1 },
             { from: 'O_epox', to: 'H_ac', order: 1, style: 'dashed', opacity: 0.45 },
             { from: 'O_carb', to: 'H_ac', order: 1, style: 'dashed', opacity: 0.68 },
             { from: 'C_ac', to: 'C_me', order: 1, style: 'solid', opacity: 1 },
@@ -426,11 +426,11 @@ export const ch4AlkeneOxidation: ReactionData = {
             // 紧凑三元环氧环：C1-C2 = 1.48 Å, C-O = 1.44 Å => dy = sqrt(1.44^2 - 0.74^2) = 1.235 Å -> y = 0.735
             O_epox: [0, 0.74, 1.18],
 
-            // 副产物乙酸在上方平稳离去
+            // 副产物乙酸在上方平稳离去（H_ac 保持在 O_carb 下方外侧，不穿过氧核）
             O_inner: [-1.05, 3.25, 0.95],
             C_ac: [0.08, 3.72, 0.95],
             O_carb: [1.22, 3.02, 0.95],
-            H_ac: [1.96, 3.62, 0.95],
+            H_ac: [1.46, 2.1, 0.95],
 
             C_me: [0.22, 5.2, 0.95],
             Hm1: [-0.76, 5.65, 0.95],

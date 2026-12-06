@@ -211,8 +211,8 @@ export const ch23WittigReaction: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'P1', to: 'C_yl', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C_al', to: 'O_al', order: 1, style: 'dashed', opacity: 0.85 },
+        { from: 'P1', to: 'C_yl', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C_al', to: 'O_al', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C_yl', to: 'C_al', order: 1, style: 'dashed', opacity: 0.68 },
         { from: 'P1', to: 'O_al', order: 1, style: 'dashed', opacity: 0.55 },
       ],
@@ -311,8 +311,8 @@ export const ch23WittigReaction: ReactionData = {
       },
       bonds: [
         ...STATIC_BONDS,
-        { from: 'P1', to: 'O_al', order: 2, style: 'dashed', opacity: 0.88 },
-        { from: 'C_yl', to: 'C_al', order: 2, style: 'dashed', opacity: 0.86 },
+        { from: 'P1', to: 'O_al', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C_yl', to: 'C_al', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'P1', to: 'C_yl', order: 1, style: 'dashed', opacity: 0.42 },
         { from: 'C_al', to: 'O_al', order: 1, style: 'dashed', opacity: 0.42 },
       ],

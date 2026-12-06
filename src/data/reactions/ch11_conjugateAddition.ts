@@ -200,11 +200,11 @@ export const ch11ConjugateAddition: ReactionData = {
 
             C_me: [-0.08, 1.72, 0.22],
             ...smallMethyl([-0.08, 1.72, 0.22], [-0.46, 0, 0.16], 'Hm'),
-            Li1: [2.55, 0.85, 0.15],
+            Li1: [2.45, 1.85, 1.05],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
-            { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.75 },
+            { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
             { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
             { from: 'C2', to: 'C3', order: 2, style: 'solid', opacity: 1 },
             { from: 'O_w', to: 'H_w1', order: 1, style: 'solid', opacity: 1 },
@@ -246,7 +246,7 @@ export const ch11ConjugateAddition: ReactionData = {
 
             C_me: [-0.18, 1.42, 0.68],
             ...smallMethyl([-0.18, 1.42, 0.68], [-0.46, 0, 0.16], 'Hm'),
-            Li1: [3.4, -1.6, 0],
+            Li1: [3.25, 1.45, 1.25],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
@@ -293,7 +293,7 @@ export const ch11ConjugateAddition: ReactionData = {
 
             C_me: [-0.18, 1.42, 0.68],
             ...smallMethyl([-0.18, 1.42, 0.68], [-0.46, 0, 0.16], 'Hm'),
-            Li1: [3.4, -1.6, 0],
+            Li1: [3.25, 1.45, 1.25],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
@@ -339,7 +339,7 @@ export const ch11ConjugateAddition: ReactionData = {
 
             C_me: [-0.18, 1.42, 0.68],
             ...smallMethyl([-0.18, 1.42, 0.68], [-0.46, 0, 0.16], 'Hm'),
-            Li1: [3.4, -1.6, 0],
+            Li1: [3.25, 1.45, 1.25],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
@@ -386,11 +386,11 @@ export const ch11ConjugateAddition: ReactionData = {
             ...hydroniumStandby(-3.85, 2.45),
 
             C_me1: [2.35, -1.98, 0.22],
-            ...smallMethyl([2.35, -1.98, 0.22], [3.65, -2.65, 0.22], 'Hm1'),
-            Cu1: [3.65, -2.65, 0.22],
-            C_me2: [4.95, -3.32, 0.22],
-            ...smallMethyl([4.95, -3.32, 0.22], [3.65, -2.65, 0.22], 'Hm2'),
-            Li1: [2.85, -3.55, -0.95],
+            ...smallMethyl([2.35, -1.98, 0.22], [2.75, -0.55, 0.22], 'Hm1'),
+            Cu1: [3.75, -2.55, 0.22],
+            C_me2: [5.05, -3.15, 0.22],
+            ...smallMethyl([5.05, -3.15, 0.22], [3.75, -2.55, 0.22], 'Hm2'),
+            Li1: [2.65, -3.55, -1.15],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
@@ -446,13 +446,13 @@ export const ch11ConjugateAddition: ReactionData = {
             Cu1: [3.85, -2.75, 0.22],
             C_me2: [5.15, -3.42, 0.22],
             ...smallMethyl([5.15, -3.42, 0.22], [3.85, -2.75, 0.22], 'Hm2'),
-            Li1: [-2.45, 1.25, -0.95],
+            Li1: [2.35, -3.65, -1.25],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
-            { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.75 },
-            { from: 'C1', to: 'C2', order: 2, style: 'dashed', opacity: 0.8 },
-            { from: 'C2', to: 'C3', order: 1, style: 'solid', opacity: 1 },
+            { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
+            { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
+            { from: 'C2', to: 'C3', order: 1.5, style: 'solid', opacity: 1 },
             { from: 'O_w', to: 'H_w1', order: 1, style: 'solid', opacity: 1 },
             { from: 'C3', to: 'C_me1', order: 1, style: 'dashed', opacity: 0.68 },
             { from: 'Cu1', to: 'C_me1', order: 1, style: 'dashed', opacity: 0.42 },
@@ -501,7 +501,7 @@ export const ch11ConjugateAddition: ReactionData = {
             Cu1: [4.15, -2.85, 0.22],
             C_me2: [5.45, -3.52, 0.22],
             ...smallMethyl([5.45, -3.52, 0.22], [4.15, -2.85, 0.22], 'Hm2'),
-            Li1: [-2.65, -1.65, -0.85],
+            Li1: [2.05, -3.75, -1.25],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
@@ -558,12 +558,12 @@ export const ch11ConjugateAddition: ReactionData = {
             Cu1: [4.25, -2.95, 0.22],
             C_me2: [5.55, -3.62, 0.22],
             ...smallMethyl([5.55, -3.62, 0.22], [4.25, -2.95, 0.22], 'Hm2'),
-            Li1: [-2.85, -1.85, -0.85],
+            Li1: [1.95, -3.85, -1.25],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,
-            { from: 'C1', to: 'O1', order: 2, style: 'dashed', opacity: 0.85 },
-            { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
+            { from: 'C1', to: 'O1', order: 1.5, style: 'solid', opacity: 1 },
+            { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
             { from: 'C2', to: 'C3', order: 1, style: 'solid', opacity: 1 },
             { from: 'C2', to: 'H_w1', order: 1, style: 'dashed', opacity: 0.65 },
             { from: 'C3', to: 'C_me1', order: 1, style: 'solid', opacity: 1 },
@@ -613,7 +613,7 @@ export const ch11ConjugateAddition: ReactionData = {
             Cu1: [4.35, -2.95, 0.22],
             C_me2: [5.65, -3.62, 0.22],
             ...smallMethyl([5.65, -3.62, 0.22], [4.35, -2.95, 0.22], 'Hm2'),
-            Li1: [-2.95, -1.95, -0.85],
+            Li1: [1.85, -3.95, -1.25],
           },
           bonds: [
             ...ACROLEIN_CH_BONDS,

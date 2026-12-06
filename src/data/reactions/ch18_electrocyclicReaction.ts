@@ -243,9 +243,9 @@ function buildKeyframes(): Keyframe[] {
       positions: buildConrotatoryPositions(0.56),
       bonds: [
         ...STATIC_BONDS,
-        { from: 'C2', to: 'C3', order: 2, style: 'dashed', opacity: 0.82 },
-        { from: 'C3', to: 'C4', order: 2, style: 'dashed', opacity: 0.82 },
-        { from: 'C4', to: 'C5', order: 2, style: 'dashed', opacity: 0.82 },
+        { from: 'C2', to: 'C3', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C3', to: 'C4', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C4', to: 'C5', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C2', to: 'C5', order: 1, style: 'dashed', opacity: 0.62 },
       ],
       arrows,

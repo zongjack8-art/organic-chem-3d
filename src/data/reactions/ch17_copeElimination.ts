@@ -232,7 +232,7 @@ export const ch17CopeElimination: ReactionData = {
       bonds: [
         ...STATIC_BONDS,
         { from: 'N1', to: 'C_a', order: 1, style: 'dashed', opacity: 0.45 },
-        { from: 'C_a', to: 'C_b', order: 2, style: 'dashed', opacity: 0.82 },
+        { from: 'C_a', to: 'C_b', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C_b', to: 'H_beta', order: 1, style: 'dashed', opacity: 0.45 },
         { from: 'O_ox', to: 'H_beta', order: 1, style: 'dashed', opacity: 0.68 },
       ],

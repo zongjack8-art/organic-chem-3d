@@ -159,7 +159,7 @@ export const ch5AlkyneReduction: ReactionData = {
             H2: [0.62, 1.34, 0],
           },
           bonds: [
-            { from: 'C2', to: 'C3', order: 2, style: 'solid', opacity: 1 },
+            { from: 'C2', to: 'C3', order: 2.5, style: 'solid', opacity: 1 },
             ...METHYL_CH_BONDS,
             { from: 'C2', to: 'H1', order: 1, style: 'dashed', opacity: 0.65 },
             { from: 'C3', to: 'H2', order: 1, style: 'dashed', opacity: 0.65 },
@@ -196,7 +196,7 @@ export const ch5AlkyneReduction: ReactionData = {
             H2: [1.215, 0.944, 0],
           },
           bonds: [
-            { from: 'C2', to: 'C3', order: 2, style: 'solid', opacity: 1 },
+            { from: 'C2', to: 'C3', order: 2.5, style: 'solid', opacity: 1 },
             ...METHYL_CH_BONDS,
             { from: 'C2', to: 'H1', order: 1, style: 'solid', opacity: 1 },
             { from: 'C3', to: 'H2', order: 1, style: 'solid', opacity: 1 },
@@ -293,7 +293,7 @@ export const ch5AlkyneReduction: ReactionData = {
             Hn2c: [0.82, -2.85, 1.32],
           },
           bonds: [
-            { from: 'C2', to: 'C3', order: 2, style: 'solid', opacity: 1 },
+            { from: 'C2', to: 'C3', order: 2.5, style: 'solid', opacity: 1 },
             ...METHYL_CH_BONDS,
             { from: 'N1', to: 'Hn1', order: 1, style: 'solid', opacity: 1 },
             { from: 'N1', to: 'Hn1b', order: 1, style: 'solid', opacity: 1 },
@@ -330,10 +330,10 @@ export const ch5AlkyneReduction: ReactionData = {
             ...methylHydrogens([1.43, 1.316, 0], [0.67, 0, 0], 60, 'Hm4'),
 
             Hn1: [-1.215, 0.944, 0],
-            N1: [-2.35, 2.75, 0],
-            Hn1b: [-3.18, 2.95, 0.55],
-            Hn1c: [-3.18, 2.95, -0.55],
-            Na1: [-1.35, 4.15, 0],
+            N1: [-2.15, 2.85, -0.15],
+            Hn1b: [-3.02, 3.22, 0.22],
+            Hn1c: [-1.98, 3.18, -1.1],
+            Na1: [-3.35, 2.25, 1.05],
 
             Na2: [1.95, -2.05, -0.75],
             N2: [1.18, -2.45, 0.25],
@@ -342,7 +342,7 @@ export const ch5AlkyneReduction: ReactionData = {
             Hn2c: [1.02, -2.72, 1.2],
           },
           bonds: [
-            { from: 'C2', to: 'C3', order: 2, style: 'solid', opacity: 1 },
+            { from: 'C2', to: 'C3', order: 2.5, style: 'solid', opacity: 1 },
             ...METHYL_CH_BONDS,
             { from: 'C2', to: 'Hn1', order: 1, style: 'solid', opacity: 1 },
             { from: 'N1', to: 'Na1', order: 1, style: 'solid', opacity: 1 },
@@ -378,10 +378,10 @@ export const ch5AlkyneReduction: ReactionData = {
             ...methylHydrogens([1.43, 1.316, 0], [0.67, 0, 0], 60, 'Hm4'),
 
             Hn1: [-1.215, 0.944, 0],
-            N1: [-2.55, 2.95, 0],
-            Hn1b: [-3.38, 3.15, 0.55],
-            Hn1c: [-3.38, 3.15, -0.55],
-            Na1: [-1.55, 4.35, 0],
+            N1: [-2.35, 3.05, -0.15],
+            Hn1b: [-3.22, 3.42, 0.22],
+            Hn1c: [-2.18, 3.38, -1.1],
+            Na1: [-3.55, 2.45, 1.05],
 
             Na2: [2.55, -2.45, -1.45],
             N2: [1.22, -2.28, 0.15],
@@ -390,7 +390,7 @@ export const ch5AlkyneReduction: ReactionData = {
             Hn2c: [1.05, -2.55, 1.1],
           },
           bonds: [
-            { from: 'C2', to: 'C3', order: 2, style: 'solid', opacity: 1 },
+            { from: 'C2', to: 'C3', order: 2.5, style: 'solid', opacity: 1 },
             ...METHYL_CH_BONDS,
             { from: 'C2', to: 'Hn1', order: 1, style: 'solid', opacity: 1 },
             { from: 'N1', to: 'Na1', order: 1, style: 'solid', opacity: 1 },
@@ -429,18 +429,18 @@ export const ch5AlkyneReduction: ReactionData = {
             Hn1: [-1.215, 0.944, 0],
             Hn2: [1.215, -0.944, 0],
 
-            N1: [-2.65, 2.95, 0],
-            Hn1b: [-3.48, 3.15, 0.55],
-            Hn1c: [-3.48, 3.15, -0.55],
-            Na1: [-1.65, 4.35, 0],
+            N1: [-2.45, 3.15, -0.15],
+            Hn1b: [-3.32, 3.52, 0.22],
+            Hn1c: [-2.28, 3.48, -1.1],
+            Na1: [-3.65, 2.55, 1.05],
 
-            N2: [2.65, -2.95, 0],
-            Hn2b: [3.48, -3.15, -0.55],
-            Hn2c: [3.48, -3.15, 0.55],
-            Na2: [1.65, -4.35, 0],
+            N2: [2.45, -3.15, 0.15],
+            Hn2b: [3.32, -3.52, -0.22],
+            Hn2c: [2.28, -3.48, 1.1],
+            Na2: [3.65, -2.55, -1.05],
           },
           bonds: [
-            { from: 'C2', to: 'C3', order: 2, style: 'solid', opacity: 1 },
+            { from: 'C2', to: 'C3', order: 2.5, style: 'solid', opacity: 1 },
             ...METHYL_CH_BONDS,
             { from: 'C2', to: 'Hn1', order: 1, style: 'solid', opacity: 1 },
             { from: 'C3', to: 'Hn2', order: 1, style: 'solid', opacity: 1 },

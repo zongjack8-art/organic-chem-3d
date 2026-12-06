@@ -4,8 +4,11 @@ export interface InterpolatedBond {
   key: string;
   from: string;
   to: string;
-  order: 1 | 2 | 3;
-  secondaryOpacity: number; // 多重键副键透明度过渡
+  order: number;
+  solidOpacity: number;     // 主 σ 键实心圆柱不透明度（支持与虚线平滑 cross-fade）
+  dashedOpacity: number;    // 成/断键虚线不透明度（支持与实线平滑 cross-fade）
+  secondaryOpacity: number; // 第二根副 π 键不透明度过渡
+  tertiaryOpacity: number;  // 第三根副 π 键不透明度过渡（三键 ↔ 双键）
   style: 'solid' | 'dashed';
   dashFactor: number; // 0 = 实线, 1 = 虚线
   opacity: number;
@@ -201,28 +204,37 @@ export function interpolateReactionFrame(
     const bB = mapB.get(key);
     const sample = bA ?? bB!;
 
-    const opA = bA ? bA.opacity : 0;
-    const opB = bB ? bB.opacity : 0;
+    const activeA = bA && bA.opacity > 0.01 ? bA : undefined;
+    const activeB = bB && bB.opacity > 0.01 ? bB : undefined;
+
+    const opA = activeA ? activeA.opacity : 0;
+    const opB = activeB ? activeB.opacity : 0;
     const opacity = lerp(opA, opB, alpha);
-    if (opacity <= 0.02) return;
+    if (opacity <= 0.015) return;
 
-    const orderA = bA ? bA.order : 1;
-    const orderB = bB ? bB.order : 1;
-    const maxOrder = Math.max(orderA, orderB) as 1 | 2 | 3;
+    const orderA = activeA ? activeA.order : 1;
+    const orderB = activeB ? activeB.order : 1;
     const orderLerp = lerp(orderA, orderB, alpha);
-    const secondaryOpacity = maxOrder > 1 ? clamp(orderLerp - 1, 0, 1) * opacity : 0;
 
-    const dashA = !bA || bA.style === 'dashed' ? 1 : 0;
-    const dashB = !bB || bB.style === 'dashed' ? 1 : 0;
+    const dashA = !activeA || activeA.style === 'dashed' ? 1 : 0;
+    const dashB = !activeB || activeB.style === 'dashed' ? 1 : 0;
     const dashFactor = lerp(dashA, dashB, alpha);
+
+    const solidOpacity = opacity * clamp(1 - dashFactor, 0, 1);
+    const dashedOpacity = opacity * clamp(dashFactor, 0, 1);
+    const secondaryOpacity = clamp(orderLerp - 1, 0, 1) * solidOpacity;
+    const tertiaryOpacity = clamp(orderLerp - 2, 0, 1) * solidOpacity;
 
     bonds.push({
       key,
       from: sample.from,
       to: sample.to,
-      order: maxOrder,
+      order: orderLerp,
+      solidOpacity,
+      dashedOpacity,
       secondaryOpacity,
-      style: dashFactor >= 0.45 ? 'dashed' : 'solid',
+      tertiaryOpacity,
+      style: dashFactor >= 0.5 ? 'dashed' : 'solid',
       dashFactor,
       opacity,
     });

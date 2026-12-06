@@ -92,9 +92,9 @@ function buildSharedPrefix(is14: boolean): Keyframe[] {
         Brx: [-0.25, 2.88, 0.05],
       },
       bonds: [
-        { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C2', to: 'C3', order: 2, style: 'dashed', opacity: 0.7 },
-        { from: 'C3', to: 'C4', order: 2, style: 'dashed', opacity: 0.85 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C2', to: 'C3', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C3', to: 'C4', order: 1.5, style: 'solid', opacity: 1 },
         ...DIENE_CH_BONDS,
         { from: 'C1', to: 'Hx', order: 1, style: 'dashed', opacity: 0.65 },
         { from: 'Hx', to: 'Brx', order: 1, style: 'dashed', opacity: 0.5 },
@@ -138,8 +138,8 @@ function buildSharedPrefix(is14: boolean): Keyframe[] {
       },
       bonds: [
         { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
-        { from: 'C2', to: 'C3', order: 2, style: 'dashed', opacity: 0.78 },
-        { from: 'C3', to: 'C4', order: 2, style: 'dashed', opacity: 0.78 },
+        { from: 'C2', to: 'C3', order: 1.5, style: 'solid', opacity: 1 },
+        { from: 'C3', to: 'C4', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'Hx', order: 1, style: 'solid', opacity: 1 },
         ...DIENE_CH_BONDS,
       ],

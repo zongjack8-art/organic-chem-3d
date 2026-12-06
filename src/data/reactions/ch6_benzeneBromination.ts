@@ -155,7 +155,7 @@ export const ch6BenzeneBromination: ReactionData = {
         ...feBr3Cluster([5.15, 2.65, 0], 0.95, 0.3),
       },
       bonds: [
-        { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'H1', order: 1, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'Br1', order: 1, style: 'dashed', opacity: 0.65 },
         { from: 'Br1', to: 'Br2', order: 1, style: 'dashed', opacity: 0.42 },
@@ -194,7 +194,7 @@ export const ch6BenzeneBromination: ReactionData = {
         ...feBr3Cluster([5.25, -1.85, 0], 0.96, -0.25),
       },
       bonds: [
-        { from: 'C1', to: 'C2', order: 1, style: 'solid', opacity: 1 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'H1', order: 1, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'Br1', order: 1, style: 'solid', opacity: 1 },
         { from: 'Br2', to: 'Fe1', order: 1, style: 'solid', opacity: 1 },
@@ -232,7 +232,7 @@ export const ch6BenzeneBromination: ReactionData = {
         ...feBr3Cluster([4.85, -2.55, 0], 0.96, -0.25),
       },
       bonds: [
-        { from: 'C1', to: 'C2', order: 2, style: 'dashed', opacity: 0.82 },
+        { from: 'C1', to: 'C2', order: 1.5, style: 'solid', opacity: 1 },
         { from: 'C1', to: 'H1', order: 1, style: 'dashed', opacity: 0.45 },
         { from: 'C1', to: 'Br1', order: 1, style: 'solid', opacity: 1 },
         { from: 'H1', to: 'Br2', order: 1, style: 'dashed', opacity: 0.68 },
