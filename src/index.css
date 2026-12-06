@@ -379,7 +379,10 @@ input[type='range'].liquid-range::-moz-range-thumb {
     --mobile-right: max(12px, calc(env(safe-area-inset-right) + 8px));
     --mobile-top: calc(env(safe-area-inset-top) + 8px);
     --mobile-bottom: calc(env(safe-area-inset-bottom) + 8px);
-    --mobile-sheet-height: min(56dvh, calc(100dvh - var(--mobile-top) - 50px - min(96px, 28dvh)));
+    --mobile-capsule-height: 50px;
+    --mobile-stage-top: calc(var(--mobile-top) + var(--mobile-capsule-height));
+    --mobile-sheet-bottom: calc(var(--mobile-bottom) + var(--mobile-capsule-height) + 9px);
+    --mobile-sheet-height: clamp(0px, calc(100dvh - var(--mobile-stage-top) - var(--mobile-sheet-bottom) - min(80px, 20dvh)), 44dvh);
   }
 
   .mobile-header,
@@ -400,14 +403,18 @@ input[type='range'].liquid-range::-moz-range-thumb {
     max-width: 28rem;
   }
 
+  .mobile-playback-capsule {
+    height: var(--mobile-capsule-height);
+  }
+
   .mobile-playback-capsule,
   .mobile-tools {
     background-color: rgba(12, 18, 30, 0.78);
   }
 
   .lab-stage {
-    inset: calc(var(--mobile-top) + 50px) env(safe-area-inset-right)
-      calc(var(--mobile-bottom) + 50px) env(safe-area-inset-left);
+    inset: var(--mobile-stage-top) env(safe-area-inset-right)
+      calc(var(--mobile-bottom) + var(--mobile-capsule-height)) env(safe-area-inset-left);
     width: auto;
     height: auto;
     touch-action: none;
@@ -415,7 +422,7 @@ input[type='range'].liquid-range::-moz-range-thumb {
   }
 
   .lab-stage[data-sheet-open='true'] {
-    bottom: var(--mobile-sheet-height);
+    bottom: calc(var(--mobile-sheet-bottom) + var(--mobile-sheet-height));
   }
 
   .lab-stage[data-presentation='true'] {
@@ -444,12 +451,10 @@ input[type='range'].liquid-range::-moz-range-thumb {
 
   .mobile-sheet {
     z-index: 40;
-    inset: auto 0 0;
+    inset: auto var(--mobile-right) var(--mobile-sheet-bottom) var(--mobile-left);
     width: auto;
     height: var(--mobile-sheet-height);
-    border-bottom: 0;
-    border-radius: 28px 28px 0 0;
-    transform: translateY(100%);
+    transform: translateY(calc(100% + var(--mobile-sheet-bottom)));
   }
 
   .mobile-catalog[data-open='true'],
@@ -463,7 +468,7 @@ input[type='range'].liquid-range::-moz-range-thumb {
 
   .mobile-sheet-header,
   .mobile-sheet-scroll {
-    padding-inline: var(--mobile-left) var(--mobile-right);
+    padding-inline: 12px;
   }
 
   .mobile-sheet-header {
@@ -472,7 +477,7 @@ input[type='range'].liquid-range::-moz-range-thumb {
   }
 
   .mobile-sheet-scroll {
-    padding-bottom: max(12px, var(--mobile-bottom));
+    padding-bottom: 12px;
   }
 
   .mobile-sheet-conditions .liquid-pill {

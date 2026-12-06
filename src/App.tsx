@@ -550,11 +550,11 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* 窄屏 (< 1024px) 抽屉半透明暗夜遮罩：严格设为 z-40 */}
+      {/* 窄屏目录遮罩覆盖播放栏，目录抽屉保持在遮罩上方。 */}
       <div
         onClick={closeDrawers}
         aria-hidden="true"
-        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-[3px] transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-40 max-md:z-[48] bg-black/60 backdrop-blur-[3px] transition-opacity duration-300 lg:hidden ${
           showDrawerBackdrop ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       />
@@ -595,7 +595,7 @@ export const App: React.FC = () => {
       {/* 3. 底部居中 Apple 悬浮液态玻璃大胶囊控制栏 */}
       <BottomControls
         isMobile={isMobile}
-        isCovered={isMobileSheetOpen}
+        isMobileSheetOpen={isMobileSheetOpen}
         isPlaying={isPlaying}
         speed={speed}
         progress={progress}

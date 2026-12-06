@@ -42,9 +42,9 @@ export interface PlaybackControlsProps {
 
 const SPEEDS: Array<0.5 | 1 | 2> = [0.5, 1, 2];
 
-export const BottomControls: React.FC<PlaybackControlsProps & { isMobile: boolean; isCovered: boolean }> = ({
+export const BottomControls: React.FC<PlaybackControlsProps & { isMobile: boolean; isMobileSheetOpen: boolean }> = ({
   isMobile,
-  isCovered,
+  isMobileSheetOpen,
   ...props
 }) => {
   const cycleSpeed = () => {
@@ -52,7 +52,9 @@ export const BottomControls: React.FC<PlaybackControlsProps & { isMobile: boolea
     props.onChangeSpeed(SPEEDS[(idx + 1) % SPEEDS.length]);
   };
 
-  if (isMobile) return isCovered ? null : <MobileBottomControls {...props} onCycleSpeed={cycleSpeed} />;
+  if (isMobile) {
+    return <MobileBottomControls {...props} isSheetOpen={isMobileSheetOpen} onCycleSpeed={cycleSpeed} />;
+  }
   return <DesktopBottomControls {...props} onCycleSpeed={cycleSpeed} />;
 };
 

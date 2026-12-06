@@ -102,7 +102,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
         </button>
       )}
 
-      <div className="relative z-[3] flex flex-col h-full min-h-0 overflow-hidden rounded-[24px] max-md:rounded-b-none">
+      <div className="relative z-[3] flex flex-col h-full min-h-0 overflow-hidden rounded-[24px]">
         {/* 窄屏顶部关闭栏 */}
         <div className="mobile-sheet-header max-md:relative lg:hidden shrink-0 px-4 py-2.5 short-landscape:py-2 border-b border-white/[0.07] flex items-center justify-between">
           <span aria-hidden="true" className="md:hidden absolute left-1/2 top-1.5 -translate-x-1/2 h-1 w-9 rounded-full bg-white/30" />

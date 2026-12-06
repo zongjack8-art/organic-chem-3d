@@ -41,6 +41,7 @@ function getTrackPosition(stops: TimelineStop[], progress: number) {
 }
 
 type MobileBottomControlsProps = Omit<PlaybackControlsProps, 'activeKeyframeIndex' | 'onChangeSpeed' | 'isHorizontalView' | 'onToggleHorizontalCamera'> & {
+  isSheetOpen: boolean;
   onCycleSpeed: () => void;
 };
 
@@ -53,6 +54,7 @@ export const MobileBottomControls: React.FC<MobileBottomControlsProps> = ({
   showArrows,
   showMeasurements,
   isPresentationMode,
+  isSheetOpen,
   onTogglePlay,
   onSeek,
   onCycleSpeed,
@@ -64,12 +66,19 @@ export const MobileBottomControls: React.FC<MobileBottomControlsProps> = ({
   onTogglePresentationMode,
 }) => {
   const footerRef = useRef<HTMLElement>(null);
+  const trackDragRef = useRef<{ pointerId: number; startX: number; dragging: boolean } | null>(null);
+  const suppressTrackClickRef = useRef(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsVisible = toolsOpen && !isSheetOpen;
   const stops = useMemo(() => getTimelineStops(keyframes), [keyframes]);
   const trackPosition = getTrackPosition(stops, progress);
 
   useEffect(() => {
-    if (!toolsOpen) return;
+    if (isSheetOpen) setToolsOpen(false);
+  }, [isSheetOpen]);
+
+  useEffect(() => {
+    if (!toolsVisible) return;
 
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (event.target instanceof Node && !footerRef.current?.contains(event.target)) {
@@ -86,11 +95,50 @@ export const MobileBottomControls: React.FC<MobileBottomControlsProps> = ({
       document.removeEventListener('pointerdown', closeOnOutsidePress, true);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [toolsOpen]);
+  }, [toolsVisible]);
+
+  const seekFromTrack = (event: React.PointerEvent<HTMLDivElement>) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    if (width === 0 || stops.length < 2) return;
+
+    // 圆点等距排布，拖动时按相邻圆点对应的时间区间定位。
+    const lastIndex = stops.length - 1;
+    const position = Math.max(0, Math.min(lastIndex, (event.clientX - left) / (width / stops.length) - 0.5));
+    const index = Math.min(Math.floor(position), lastIndex - 1);
+    const start = stops[index].t;
+    onSeek(start + (stops[index + 1].t - start) * (position - index));
+  };
+
+  const startTrackDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressTrackClickRef.current = false;
+    trackDragRef.current = { pointerId: event.pointerId, startX: event.clientX, dragging: false };
+  };
+
+  const moveTrackDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = trackDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || event.buttons !== 1 || stops.length < 2) return;
+
+    if (!drag.dragging) {
+      if (Math.abs(event.clientX - drag.startX) < 5) return;
+      drag.dragging = true;
+      suppressTrackClickRef.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    seekFromTrack(event);
+  };
+
+  const endTrackDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = trackDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    trackDragRef.current = null;
+    if (drag.dragging && event.type === 'pointerup') seekFromTrack(event);
+  };
 
   return (
-    <footer ref={footerRef} aria-label="播放与视图控制栏" className="mobile-playback fixed z-30 select-none">
-      {toolsOpen && (
+    <footer ref={footerRef} aria-label="播放与视图控制栏" className="mobile-playback fixed z-[45] select-none">
+      {toolsVisible && (
         <div
           id="mobile-view-tools"
           role="group"
@@ -144,7 +192,18 @@ export const MobileBottomControls: React.FC<MobileBottomControlsProps> = ({
             {isPlaying ? <Pause className="size-4 fill-current" aria-hidden="true" /> : <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />}
           </button>
 
-          <div role="group" aria-label="反应进度" className="relative flex min-w-0 flex-1 items-center">
+          <div
+            role="group"
+            aria-label="反应进度"
+            onPointerDown={startTrackDrag}
+            onPointerMove={moveTrackDrag}
+            onPointerUp={endTrackDrag}
+            onPointerCancel={endTrackDrag}
+            onClickCapture={(event) => {
+              if (suppressTrackClickRef.current && event.detail > 0) event.stopPropagation();
+            }}
+            className="relative flex min-w-0 flex-1 touch-none items-center"
+          >
             {stops.length > 1 && (
               <div
                 className="pointer-events-none absolute top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/[0.14]"
@@ -189,10 +248,12 @@ export const MobileBottomControls: React.FC<MobileBottomControlsProps> = ({
           <button
             type="button"
             onClick={() => setToolsOpen((open) => !open)}
+            disabled={isSheetOpen}
             aria-label="更多工具"
-            aria-expanded={toolsOpen}
-            aria-controls={toolsOpen ? 'mobile-view-tools' : undefined}
-            className={`grid size-10 shrink-0 place-items-center rounded-full active:scale-95 ${toolsOpen ? 'bg-sky-400/20 text-sky-100' : 'bg-white/[0.07] text-slate-100'}`}
+            aria-expanded={toolsVisible}
+            aria-controls={toolsVisible ? 'mobile-view-tools' : undefined}
+            title={isSheetOpen ? '关闭讲解面板后可使用更多工具' : undefined}
+            className={`grid size-10 shrink-0 place-items-center rounded-full active:scale-95 disabled:opacity-45 ${toolsVisible ? 'bg-sky-400/20 text-sky-100' : 'bg-white/[0.07] text-slate-100'}`}
           >
             <Ellipsis className="size-5" aria-hidden="true" />
           </button>
